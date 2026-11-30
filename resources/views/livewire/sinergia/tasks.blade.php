@@ -109,7 +109,7 @@
 
     @php
         $projectCards = $projects->values();
-        $placeholderCount = max(0, 3 - $projectCards->count());
+        $placeholderCount = 1;
     @endphp
 
     <div class="grid grid-cols-1 gap-5 md:grid-cols-3 md:items-stretch">
