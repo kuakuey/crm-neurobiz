@@ -55,8 +55,8 @@ class WhatsappIngestionTest extends TestCase
         $this->assertSame('WhatsApp', $person->leadSource?->name);
         $this->assertNotSame($tokenUser->id, $person->owner_id);
 
-        $comercial = User::factory()->create();
-        $this->actingAs($comercial)
+        $colaborador = User::factory()->create(['role' => Role::Colaborador]);
+        $this->actingAs($colaborador)
             ->get(route('contactos.index'))
             ->assertOk()
             ->assertSee('Ana Ruiz')
@@ -64,7 +64,7 @@ class WhatsappIngestionTest extends TestCase
             ->assertSee('Responder mensaje entrante')
             ->assertSee('Sin gestor')
             ->assertSee('Por responder')
-            ->assertDontSee('Leads sin asignar');
+            ->assertSee('Leads sin asignar');
     }
 
     public function test_same_number_in_other_formats_does_not_duplicate_the_contact(): void
@@ -141,7 +141,7 @@ class WhatsappIngestionTest extends TestCase
         $this->assertSame(2, Activity::query()->where('person_id', $person->id)->whereNull('external_ref')->count());
     }
 
-    public function test_unassigned_filter_is_visible_to_commercial_director_and_can_assign(): void
+    public function test_unassigned_filter_is_visible_to_colaborador_and_can_assign(): void
     {
         $service = app(WhatsappIngestionService::class);
         $result = $service->ingest([
@@ -151,33 +151,39 @@ class WhatsappIngestionTest extends TestCase
             'external_ref' => 'chatwoot:msg:4001',
         ]);
 
-        $comercial = User::factory()->create(['role' => Role::Comercial]);
-        $director = User::factory()->create(['role' => Role::Direccion, 'name' => 'Directora']);
-        $gestor = User::factory()->create(['role' => Role::Comercial, 'name' => 'Gestor Norte']);
+        $equipo = User::factory()->create(['role' => Role::Equipo]);
+        $colaborador = User::factory()->create(['role' => Role::Colaborador, 'name' => 'Colaboradora']);
+        $gestor = User::factory()->create(['role' => Role::Colaborador, 'name' => 'Gestor Norte']);
 
-        $this->actingAs($comercial)
-            ->get(route('contactos.index', ['filtro' => 'sin-asignar']))
-            ->assertForbidden();
-
-        $this->actingAs($director)
-            ->get(route('contactos.index', ['filtro' => 'sin-asignar']))
+        $this->actingAs($equipo)
+            ->get(route('contactos.index'))
             ->assertOk()
-            ->assertSee('Leads sin asignar')
-            ->assertSee('Lead libre')
-            ->assertSee('Asignar');
+            ->assertDontSee('Leads sin asignar');
 
-        Livewire::actingAs($director)
+        Livewire::actingAs($equipo)
             ->test(Index::class)
             ->set('filtro', 'sin-asignar')
+            ->assertForbidden();
+
+        $this->actingAs($colaborador)
+            ->get(route('contactos.index'))
+            ->assertOk()
+            ->assertSee('Leads sin asignar');
+
+        Livewire::actingAs($colaborador)
+            ->test(Index::class)
+            ->set('filtro', 'sin-asignar')
+            ->assertSee('Lead libre')
+            ->assertSee('Asignar')
             ->set('assignee', [$result['person']->id => $gestor->id])
             ->call('assignOwner', $result['person']->id)
             ->assertHasNoErrors();
 
         $this->assertSame($gestor->id, $result['person']->fresh()->owner_id);
 
-        $this->actingAs($director)
-            ->get(route('contactos.index', ['filtro' => 'sin-asignar']))
-            ->assertOk()
+        Livewire::actingAs($colaborador)
+            ->test(Index::class)
+            ->set('filtro', 'sin-asignar')
             ->assertDontSee('Lead libre');
     }
 

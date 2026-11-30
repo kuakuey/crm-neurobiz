@@ -139,6 +139,11 @@ class Person extends Model
         return $this->hasMany(Activity::class);
     }
 
+    public function meetings(): HasMany
+    {
+        return $this->hasMany(Meeting::class)->orderByDesc('starts_at');
+    }
+
     public function identities(): HasMany
     {
         return $this->hasMany(ExternalIdentity::class);
@@ -147,5 +152,72 @@ class Person extends Model
     public function openDeal(): ?Deal
     {
         return $this->deals()->where('status', 'open')->latest()->first();
+    }
+
+    public function initials(): string
+    {
+        $parts = preg_split('/\s+/', trim((string) $this->name)) ?: [];
+        $letters = collect($parts)
+            ->filter()
+            ->take(2)
+            ->map(fn (string $part) => mb_strtoupper(mb_substr($part, 0, 1)));
+
+        return $letters->implode('') ?: '?';
+    }
+
+    public function primaryOrganization(): ?Organization
+    {
+        if ($this->relationLoaded('organizations')) {
+            return $this->organizations->first();
+        }
+
+        return $this->organizations()->first();
+    }
+
+    public function primaryRole(): ?string
+    {
+        $organization = $this->primaryOrganization();
+        if (! $organization) {
+            return null;
+        }
+
+        $role = $organization->pivot->role ?? null;
+        if (! $role || $role === 'otro') {
+            return null;
+        }
+
+        return $role;
+    }
+
+    public function crmStatusLabel(): string
+    {
+        $deals = $this->relationLoaded('deals')
+            ? $this->deals
+            : $this->deals()->with('stage')->latest()->get();
+
+        if ($deals->contains(fn (Deal $deal) => $deal->status === 'won')) {
+            return 'Cliente';
+        }
+
+        $open = $deals->firstWhere('status', 'open');
+        if ($open) {
+            return $open->stage?->name ?: 'En seguimiento';
+        }
+
+        return 'Lead';
+    }
+
+    public function latestDeal(): ?Deal
+    {
+        if ($this->relationLoaded('deals')) {
+            return $this->deals->sortByDesc('updated_at')->first();
+        }
+
+        return $this->deals()->with('owner')->latest('updated_at')->first();
+    }
+
+    public function isClient(): bool
+    {
+        return $this->crmStatusLabel() === 'Cliente';
     }
 }

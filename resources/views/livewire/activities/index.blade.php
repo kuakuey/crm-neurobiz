@@ -1,4 +1,4 @@
-<div class="space-y-4">
+<div class="space-y-4" wire:poll.60s.visible>
     <div class="flex gap-2">
         @foreach (['pending'=>'Pendientes','today'=>'Hoy','overdue'=>'Vencidas','done'=>'Hechas'] as $key => $label)
             <button wire:click="$set('filter', '{{ $key }}')" class="rounded-full px-3 py-1 text-sm {{ $filter === $key ? 'bg-navy text-white' : 'bg-white text-slate-600 border' }}">{{ $label }}</button>

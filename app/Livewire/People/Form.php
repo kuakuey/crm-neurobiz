@@ -35,6 +35,7 @@ class Form extends Component
         $this->owner_id = auth()->id();
 
         if ($person?->exists) {
+            abort_unless(auth()->user()?->canEditPerson($person), 403);
             $this->personId = $person->id;
             $this->name = $person->name;
             $this->phone_raw = $person->phone_raw ?: ($person->phone_e164 ?? '');
@@ -50,6 +51,15 @@ class Form extends Component
 
     public function save()
     {
+        if ($this->personId) {
+            $existing = Person::query()->findOrFail($this->personId);
+            abort_unless(auth()->user()?->canEditPerson($existing), 403);
+        }
+
+        if (! auth()->user()?->canEditAnyCrm()) {
+            $this->owner_id = auth()->id();
+        }
+
         $data = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone_raw' => ['nullable', 'string', 'max:40'],

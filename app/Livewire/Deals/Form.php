@@ -67,6 +67,10 @@ class Form extends Component
 
     public function save(DealService $deals)
     {
+        if (! auth()->user()?->canEditAnyCrm()) {
+            $this->owner_id = auth()->id();
+        }
+
         $data = $this->validate([
             'person_id' => ['nullable', 'integer', 'exists:people,id'],
             'organization_id' => ['nullable', 'integer', 'exists:organizations,id'],

@@ -28,12 +28,14 @@ class Show extends Component
 
     public function mount(Deal $deal): void
     {
+        abort_unless(auth()->user()?->canViewDeal($deal), 403);
         $this->deal = $deal->load(['person', 'organization', 'offering', 'pipeline.stages', 'stage', 'owner', 'activities.user']);
         $this->stage_id = $deal->stage_id;
     }
 
     public function changeStage(DealService $deals): void
     {
+        abort_unless(auth()->user()?->canEditDeal($this->deal), 403);
         $this->validate(['stage_id' => ['required', 'integer']]);
         $this->deal = $deals->changeStage($this->deal, (int) $this->stage_id);
         $this->deal->load(['pipeline.stages', 'activities.user', 'person', 'offering']);
@@ -42,6 +44,7 @@ class Show extends Component
 
     public function addActivity(): void
     {
+        abort_unless(auth()->user()?->canEditDeal($this->deal), 403);
         $this->validate(['taskTitle' => ['required', 'string', 'max:255']]);
 
         Activity::query()->create([

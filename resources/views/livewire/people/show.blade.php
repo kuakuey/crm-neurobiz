@@ -45,6 +45,26 @@
         </section>
         <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div class="mb-3 flex items-center justify-between gap-3">
+                <h3 class="font-semibold">Reuniones</h3>
+                <a href="{{ route('agenda.meetings') }}" class="text-sm text-teal-700" wire:navigate>Agenda</a>
+            </div>
+            <ul class="divide-y divide-slate-100 text-sm">
+                @forelse ($person->meetings->take(6) as $meeting)
+                    <li class="flex justify-between gap-3 py-2">
+                        @if ($meeting->user_id === auth()->id())
+                            <a href="{{ route('agenda.meetings.show', $meeting) }}" wire:navigate class="font-medium hover:text-teal-700">{{ $meeting->title }}</a>
+                        @else
+                            <span class="font-medium">{{ $meeting->title }}</span>
+                        @endif
+                        <span class="text-slate-500">{{ $meeting->localStart()->format('d/m H:i') }} · {{ $meeting->status->label() }}</span>
+                    </li>
+                @empty
+                    <li class="py-4 text-slate-500">Sin reuniones registradas.</li>
+                @endforelse
+            </ul>
+        </section>
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="mb-3 flex items-center justify-between gap-3">
                 <h3 class="font-semibold">Oportunidades</h3>
                 <a href="{{ route('deals.create', ['person_id' => $person->id]) }}" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700" wire:navigate>Crear oportunidad</a>
             </div>

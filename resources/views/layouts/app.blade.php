@@ -10,10 +10,42 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
+@php
+    $crmOpen = request()->routeIs('deals.*', 'contactos.*', 'people.*', 'organizations.*');
+    $agendaOpen = request()->routeIs('agenda.*');
+    $sinergiaOpen = request()->routeIs('sinergia.*');
+    $settingsOpen = request()->routeIs('settings.*');
+    $showSettings = (bool) auth()->user()?->isAdmin();
+    $navLink = fn (bool $active) => $active
+        ? 'bg-white/20 text-white shadow-inner ring-1 ring-white/25'
+        : 'text-slate-300 hover:bg-white/5 hover:text-white';
+    $childLink = fn (bool $active) => $active
+        ? 'bg-white/20 text-white shadow-inner ring-1 ring-white/25'
+        : 'text-slate-300 hover:bg-white/5 hover:text-white';
+@endphp
 <body
     class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased"
-    x-data="{ menuOpen: false }"
+    x-data="{
+        menuOpen: false,
+        groups: {
+            agenda: {{ $agendaOpen ? 'true' : 'false' }},
+            sinergia: {{ $sinergiaOpen ? 'true' : 'false' }},
+            crm: {{ $crmOpen ? 'true' : 'false' }},
+            settings: {{ $settingsOpen ? 'true' : 'false' }},
+        },
+        toggleGroup(key) {
+            this.groups[key] = ! this.groups[key];
+        },
+        syncGroupsFromPath() {
+            const path = window.location.pathname;
+            this.groups.agenda = path.startsWith('/agenda');
+            this.groups.sinergia = path.startsWith('/sinergia');
+            this.groups.crm = ['/deals', '/contactos', '/people', '/organizations'].some((prefix) => path.startsWith(prefix));
+            this.groups.settings = path.startsWith('/settings');
+        },
+    }"
     @keydown.escape.window="menuOpen = false"
+    @@livewire:navigated.window="syncGroupsFromPath()"
     :class="menuOpen ? 'overflow-hidden xl:overflow-visible' : ''"
 >
     <div
@@ -29,7 +61,6 @@
             <div class="flex items-start justify-between gap-3 px-6 py-6">
                 <div>
                     <div class="text-xs uppercase tracking-[0.2em] text-teal-300">Neurobiz</div>
-                    <div class="mt-1 text-lg font-semibold">CRM comercial</div>
                 </div>
                 <button type="button" class="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white xl:hidden" @click="menuOpen = false" aria-label="Cerrar menú">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -37,39 +68,187 @@
                     </svg>
                 </button>
             </div>
-            <nav class="flex-1 space-y-1 overflow-y-auto px-3">
-                @php
-                    $links = [
-                        ['dashboard', 'Inicio', 'M3 12l9-9 9 9M4 10v10h6v-6h4v6h6V10'],
-                        ['contactos.index', 'Contactos', 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
-                        ['organizations.index', 'Empresas', 'M3 21h18M9 8h6m-9 4h12M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16'],
-                        ['deals.index', 'Pipeline', 'M3 7h6v10H3zM10 4h6v13h-6zM17 10h4v7h-4z'],
-                        ['activities.index', 'Actividades', 'M8 7V3m8 4V3M3 11h18M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z'],
-                        ['reports.index', 'Dirección', 'M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z'],
-                    ];
-                @endphp
-                @foreach ($links as [$route, $label])
-                    @php
-                        $active = $route === 'contactos.index'
-                            ? request()->routeIs('contactos.*', 'people.*')
-                            : request()->routeIs(Str::before($route, '.').'.*') || request()->routeIs($route);
-                    @endphp
-                    <a href="{{ route($route) }}" wire:navigate @click="menuOpen = false"
-                       class="block rounded-lg px-3 py-2 text-sm {{ $active ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                        {{ $label }}
-                    </a>
-                @endforeach
-                @if(auth()->user()?->isAdmin())
-                    <a href="{{ route('settings.users') }}" wire:navigate @click="menuOpen = false"
-                       class="block rounded-lg px-3 py-2 text-sm {{ request()->routeIs('settings.users') ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                        Usuarios
-                    </a>
-                @endif
-                @if(auth()->user()?->canManageSettings())
-                    <a href="{{ route('settings.integrations') }}" wire:navigate @click="menuOpen = false"
-                       class="block rounded-lg px-3 py-2 text-sm {{ request()->routeIs('settings.integrations') ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
-                        Integraciones
-                    </a>
+            <nav class="flex-1 space-y-2.5 overflow-y-auto px-3">
+                <a href="{{ route('dashboard') }}" wire:navigate.hover @click="menuOpen = false"
+                   class="flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm {{ $navLink(request()->routeIs('dashboard')) }}">
+                    <svg class="h-5 w-5 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+                    </svg>
+                    <span>Inicio</span>
+                </a>
+
+                <div>
+                    <button
+                        type="button"
+                        class="flex w-full items-center gap-4 rounded-lg px-3 py-2.5 text-left text-sm {{ $navLink($agendaOpen) }}"
+                        @click="toggleGroup('agenda')"
+                        :aria-expanded="groups.agenda ? 'true' : 'false'"
+                    >
+                        <svg class="h-5 w-5 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 3v3m8-3v3M4.5 9h15M6 5.5h12A1.5 1.5 0 0 1 19.5 7v12A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19V7A1.5 1.5 0 0 1 6 5.5Z"/>
+                        </svg>
+                        <span class="flex-1">Agenda</span>
+                        <svg class="h-4 w-4 shrink-0 opacity-70 transition-transform" :class="groups.agenda && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div x-show="groups.agenda" x-cloak class="mb-2 mt-1 ml-3 space-y-1 border-l border-white/10 pl-2">
+                        <a href="{{ route('agenda.board') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('agenda.board')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7"/>
+                            </svg>
+                            <span>Tablero</span>
+                        </a>
+                        <a href="{{ route('agenda.meetings') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('agenda.meetings*')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-3.5l4 3v-9l-4 3Z"/>
+                            </svg>
+                            <span>Reuniones</span>
+                        </a>
+                        <a href="{{ route('agenda.links') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('agenda.links')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 0 0 7.07 0l1.41-1.41a5 5 0 0 0-7.07-7.07L10 5.93M14 11a5 5 0 0 0-7.07 0L5.52 12.4a5 5 0 0 0 7.07 7.07L14 18.07"/>
+                            </svg>
+                            <span>Enlaces</span>
+                        </a>
+                        <a href="{{ route('agenda.invitations') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('agenda.invitations')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6.5h16v11H4v-11Zm0 0 8 6 8-6"/>
+                            </svg>
+                            <span>Invitaciones</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <button
+                        type="button"
+                        class="flex w-full items-center gap-4 rounded-lg px-3 py-2.5 text-left text-sm {{ $navLink($sinergiaOpen) }}"
+                        @click="toggleGroup('sinergia')"
+                        :aria-expanded="groups.sinergia ? 'true' : 'false'"
+                    >
+                        <svg class="h-5 w-5 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 19v-1.2a3.3 3.3 0 0 0-3.3-3.3H7.3A3.3 3.3 0 0 0 4 17.8V19"/>
+                            <circle cx="10" cy="8" r="3"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 19v-1.1a2.7 2.7 0 0 0-2-2.6"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.5 5.2a3 3 0 0 1 0 5.6"/>
+                        </svg>
+                        <span class="flex-1">Sinergia</span>
+                        <svg class="h-4 w-4 shrink-0 opacity-70 transition-transform" :class="groups.sinergia && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div x-show="groups.sinergia" x-cloak class="mb-2 mt-1 ml-3 space-y-1 border-l border-white/10 pl-2">
+                        <a href="{{ route('sinergia.tasks') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('sinergia.tasks') || request()->routeIs('sinergia.tasks.show') || request()->routeIs('sinergia.projects.show')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/>
+                            </svg>
+                            <span>Tareas</span>
+                        </a>
+                        <a href="{{ route('sinergia.calendar') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('sinergia.calendar')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 3v3m8-3v3M4.5 9h15M6 5.5h12A1.5 1.5 0 0 1 19.5 7v12A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19V7A1.5 1.5 0 0 1 6 5.5Z"/>
+                            </svg>
+                            <span>Calendario</span>
+                        </a>
+                        <a href="{{ route('sinergia.hey') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('sinergia.hey*')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6.5h16v9H8l-4 3.5V6.5Z"/>
+                            </svg>
+                            <span>Hey!</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <button
+                        type="button"
+                        class="flex w-full items-center gap-4 rounded-lg px-3 py-2.5 text-left text-sm {{ $navLink($crmOpen) }}"
+                        @click="toggleGroup('crm')"
+                        :aria-expanded="groups.crm ? 'true' : 'false'"
+                    >
+                        <svg class="h-5 w-5 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19.5V9.75A1.75 1.75 0 0 1 5.25 8h3.5v11.5m0 0h6.5m-6.5 0V5.25A1.75 1.75 0 0 1 10.5 3.5h3A1.75 1.75 0 0 1 15.25 5.25V19.5m0 0h3.25A1.75 1.75 0 0 0 20.25 17.75V12A1.75 1.75 0 0 0 18.5 10.25H15.25"/>
+                        </svg>
+                        <span class="flex-1">CRM</span>
+                        <svg class="h-4 w-4 shrink-0 opacity-70 transition-transform" :class="groups.crm && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div x-show="groups.crm" x-cloak class="mb-2 mt-1 ml-3 space-y-1 border-l border-white/10 pl-2">
+                        <a href="{{ route('deals.index') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('deals.*')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5h4.5V18H4V5.5Zm7.75 4H16.5V18h-4.75V9.5Zm7.75-3H22V18h-2.5V6.5Z"/>
+                            </svg>
+                            <span>Pipeline</span>
+                        </a>
+                        <a href="{{ route('contactos.index') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('contactos.*', 'people.*')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1m14.5-7a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/>
+                            </svg>
+                            <span>Contactos</span>
+                        </a>
+                        <a href="{{ route('organizations.index') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('organizations.*')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 20.5V5.75A1.75 1.75 0 0 1 5.75 4h7.5A1.75 1.75 0 0 1 15 5.75V20.5m0-11h3.25A1.75 1.75 0 0 1 20 11.25v9.25M7 8h3M7 12h3M7 16h3"/>
+                            </svg>
+                            <span>Empresas</span>
+                        </a>
+                    </div>
+                </div>
+
+                @if ($showSettings)
+                    <div>
+                        <button
+                            type="button"
+                            class="flex w-full items-center gap-4 rounded-lg px-3 py-2.5 text-left text-sm {{ $navLink($settingsOpen) }}"
+                            @click="toggleGroup('settings')"
+                            :aria-expanded="groups.settings ? 'true' : 'false'"
+                        >
+                            <svg class="h-5 w-5 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 3.5h3.4l.4 2.1a6.9 6.9 0 0 1 1.7 1l2-.9 1.7 2.9-1.6 1.4c.1.4.2.8.2 1.2s-.1.8-.2 1.2l1.6 1.4-1.7 2.9-2-.9a6.9 6.9 0 0 1-1.7 1l-.4 2.1h-3.4l-.4-2.1a6.9 6.9 0 0 1-1.7-1l-2 .9-1.7-2.9 1.6-1.4A6.5 6.5 0 0 1 5.5 12c0-.4.1-.8.2-1.2L4.1 9.4 5.8 6.5l2 .9a6.9 6.9 0 0 1 1.7-1l.4-2.1ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+                            </svg>
+                            <span class="flex-1">Configuración</span>
+                            <svg class="h-4 w-4 shrink-0 opacity-70 transition-transform" :class="groups.settings && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div x-show="groups.settings" x-cloak class="mb-2 mt-1 ml-3 space-y-1 border-l border-white/10 pl-2">
+                            @if (auth()->user()?->isAdmin())
+                                <a href="{{ route('settings.users') }}" wire:navigate.hover @click="menuOpen = false"
+                                   class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('settings.users')) }}">
+                                    <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1m14.5-7a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/>
+                                    </svg>
+                                    <span>Usuarios</span>
+                                </a>
+                                <a href="{{ route('settings.calendars') }}" wire:navigate.hover @click="menuOpen = false"
+                                   class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('settings.calendars')) }}">
+                                    <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4.5 9h15M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/>
+                                    </svg>
+                                    <span>Calendarios</span>
+                                </a>
+                            @endif
+                            <a href="{{ route('settings.integrations') }}" wire:navigate.hover @click="menuOpen = false"
+                               class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('settings.integrations')) }}">
+                                <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 8h3V5a2 2 0 1 1 4 0v3h3a2 2 0 1 1 0 4h-3v3a2 2 0 1 1-4 0v-3H8a2 2 0 1 1 0-4Z"/>
+                                </svg>
+                                <span>Integraciones</span>
+                            </a>
+                        </div>
+                    </div>
                 @endif
             </nav>
             <div class="border-t border-white/10 p-4 text-sm">
@@ -82,30 +261,24 @@
             </div>
         </aside>
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="flex items-center gap-2 border-b border-slate-200 bg-white px-3 py-3 sm:gap-3 sm:px-4 xl:px-8">
-                <button
-                    type="button"
-                    class="rounded-lg p-2 text-navy hover:bg-slate-100 xl:hidden"
-                    @click="menuOpen = !menuOpen"
-                    :aria-expanded="menuOpen ? 'true' : 'false'"
-                    aria-controls="app-sidebar"
-                    aria-label="Menú"
-                >
-                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
-                    </svg>
-                </button>
-                <h1 class="min-w-0 flex-1 truncate text-lg font-semibold text-navy">{{ $title ?? 'CRM Neurobiz' }}</h1>
-                <a href="{{ route('deals.create') }}" wire:navigate class="shrink-0 rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Nuevo deal</a>
-            </header>
-            <main class="flex-1 px-4 py-6 lg:px-8">
-                @if (session('status'))
-                    <div class="mb-4 rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-900">{{ session('status') }}</div>
-                @endif
+            <button
+                type="button"
+                class="fixed left-3 top-3 z-30 rounded-xl border border-white/70 bg-white p-2 text-navy shadow-glass xl:hidden"
+                @click="menuOpen = !menuOpen"
+                :aria-expanded="menuOpen ? 'true' : 'false'"
+                aria-controls="app-sidebar"
+                aria-label="Menú"
+            >
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+            </button>
+            <main class="flex-1 px-4 pb-6 pt-16 lg:px-8 xl:pt-6">
                 {{ $slot }}
             </main>
         </div>
     </div>
+    @include('partials.ajax-ui')
     @livewireScripts
 </body>
 </html>

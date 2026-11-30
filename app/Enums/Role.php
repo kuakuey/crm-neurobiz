@@ -5,22 +5,30 @@ namespace App\Enums;
 enum Role: string
 {
     case Admin = 'admin';
-    case Comercial = 'comercial';
-    case Coach = 'coach';
-    case Direccion = 'direccion';
+    case Colaborador = 'colaborador';
+    case Equipo = 'equipo';
 
     public function label(): string
     {
         return match ($this) {
-            self::Admin => 'Administración',
-            self::Comercial => 'Comercial',
-            self::Coach => 'Coach',
-            self::Direccion => 'Dirección',
+            self::Admin => 'Administrador',
+            self::Colaborador => 'Colaborador',
+            self::Equipo => 'Equipo',
         };
     }
 
     public function canManageSettings(): bool
     {
-        return in_array($this, [self::Admin, self::Direccion], true);
+        return $this === self::Admin;
+    }
+
+    public function canEditAnyRecord(): bool
+    {
+        return in_array($this, [self::Admin, self::Colaborador], true);
+    }
+
+    public function canViewUnassignedLeads(): bool
+    {
+        return in_array($this, [self::Admin, self::Colaborador], true);
     }
 }

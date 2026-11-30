@@ -10,9 +10,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="min-h-screen bg-navy font-sans antialiased">
-    <div class="flex min-h-screen items-center justify-center px-4">
-        <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
+<body class="min-h-screen bg-fixed bg-gradient-to-br from-violet-500 via-violet-700 to-fuchsia-600 font-sans antialiased">
+    <div class="pointer-events-none fixed -left-32 -top-32 h-96 w-96 rounded-full bg-white/25 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none fixed -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-fuchsia-300/30 blur-3xl" aria-hidden="true"></div>
+    <div class="relative flex min-h-screen items-center justify-center px-4">
+        <div class="glass-strong w-full max-w-md rounded-3xl p-8">
             <div class="mb-6">
                 <div class="text-xs uppercase tracking-[0.25em] text-teal-700">Neurobiz</div>
                 <h1 class="mt-2 text-2xl font-semibold text-navy">CRM comercial</h1>
@@ -21,6 +23,7 @@
             {{ $slot }}
         </div>
     </div>
+    @include('partials.ajax-ui')
     @livewireScripts
 </body>
 </html>

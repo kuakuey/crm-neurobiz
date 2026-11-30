@@ -37,7 +37,7 @@ class UserManagementTest extends TestCase
             ->assertSee('Confirmar contraseña')
             ->set('name', 'Laura Gómez')
             ->set('email', 'laura@example.test')
-            ->set('role', Role::Comercial->value)
+            ->set('role', Role::Colaborador->value)
             ->set('password', 'clave-segura')
             ->set('password_confirmation', 'clave-segura')
             ->call('save')
@@ -45,20 +45,20 @@ class UserManagementTest extends TestCase
             ->assertSet('showModal', false);
 
         $laura = User::query()->where('email', 'laura@example.test')->firstOrFail();
-        $this->assertSame(Role::Comercial, $laura->role);
+        $this->assertSame(Role::Colaborador, $laura->role);
         $this->assertTrue(Hash::check('clave-segura', $laura->password));
 
         Livewire::actingAs($admin)
             ->test(Users::class)
             ->call('edit', $laura->id)
-            ->set('role', Role::Coach->value)
+            ->set('role', Role::Equipo->value)
             ->set('password', 'otra-clave-9')
             ->set('password_confirmation', 'otra-clave-9')
             ->call('save')
             ->assertHasNoErrors();
 
         $laura->refresh();
-        $this->assertSame(Role::Coach, $laura->role);
+        $this->assertSame(Role::Equipo, $laura->role);
         $this->assertTrue(Hash::check('otra-clave-9', $laura->password));
         $this->assertTrue(Auth::attempt(['email' => 'laura@example.test', 'password' => 'otra-clave-9']));
     }
@@ -67,7 +67,7 @@ class UserManagementTest extends TestCase
     {
         $admin = User::factory()->create(['role' => Role::Admin]);
         $user = User::factory()->create([
-            'role' => Role::Comercial,
+            'role' => Role::Colaborador,
             'password' => 'original-pass',
         ]);
 
@@ -86,7 +86,7 @@ class UserManagementTest extends TestCase
 
     public function test_non_admin_cannot_open_the_page(): void
     {
-        $comercial = User::factory()->create(['role' => Role::Comercial]);
+        $comercial = User::factory()->create(['role' => Role::Colaborador]);
 
         $this->actingAs($comercial)
             ->get(route('settings.users'))
@@ -102,7 +102,7 @@ class UserManagementTest extends TestCase
         Livewire::actingAs($admin)
             ->test(Users::class)
             ->call('edit', $admin->id)
-            ->set('role', Role::Comercial->value)
+            ->set('role', Role::Colaborador->value)
             ->call('save')
             ->assertHasErrors('role');
 

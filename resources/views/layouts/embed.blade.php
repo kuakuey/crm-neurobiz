@@ -12,6 +12,7 @@
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 antialiased">
     {{ $slot }}
+    @include('partials.ajax-ui')
     @livewireScripts
 </body>
 </html>

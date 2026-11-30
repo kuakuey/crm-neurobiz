@@ -15,6 +15,7 @@ class Show extends Component
 
     public function mount(Organization $organization): void
     {
+        abort_unless(auth()->user()?->canViewOrganization($organization), 403);
         $this->organization = $organization->load(['people', 'deals.stage', 'owner']);
     }
 

@@ -19,7 +19,7 @@ class Users extends Component
 
     public string $email = '';
 
-    public string $role = 'comercial';
+    public string $role = 'colaborador';
 
     public string $password = '';
 
@@ -48,7 +48,7 @@ class Users extends Component
         $this->userId = $user->id;
         $this->name = $user->name;
         $this->email = $user->email;
-        $this->role = $user->role?->value ?? Role::Comercial->value;
+        $this->role = $user->role?->value ?? Role::Colaborador->value;
         $this->password = '';
         $this->password_confirmation = '';
         $this->resetValidation();
@@ -76,7 +76,7 @@ class Users extends Component
         if ($this->userId) {
             $user = User::query()->findOrFail($this->userId);
             if ($this->removesLastAdmin($user, $role)) {
-                $this->addError('role', 'Debe quedar al menos un usuario de Administración.');
+                $this->addError('role', 'Debe quedar al menos un usuario Administrador.');
 
                 return;
             }
@@ -125,7 +125,7 @@ class Users extends Component
         $this->userId = null;
         $this->name = '';
         $this->email = '';
-        $this->role = Role::Comercial->value;
+        $this->role = Role::Colaborador->value;
         $this->password = '';
         $this->password_confirmation = '';
         $this->showModal = false;

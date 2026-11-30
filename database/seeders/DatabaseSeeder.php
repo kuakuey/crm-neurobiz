@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use App\Enums\Role;
-use App\Models\Offering;
-use App\Models\Pipeline;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -13,7 +11,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::query()->updateOrCreate(
+        User::query()->updateOrCreate(
             ['email' => 'admin@neurobiz.local'],
             [
                 'name' => 'Administración Neurobiz',
@@ -24,26 +22,34 @@ class DatabaseSeeder extends Seeder
         );
 
         User::query()->updateOrCreate(
-            ['email' => 'comercial@neurobiz.local'],
+            ['email' => 'colaborador@neurobiz.local'],
             [
-                'name' => 'Equipo comercial',
+                'name' => 'Colaborador Neurobiz',
                 'password' => Hash::make('password'),
-                'role' => Role::Comercial,
+                'role' => Role::Colaborador,
                 'email_verified_at' => now(),
             ]
         );
 
         User::query()->updateOrCreate(
-            ['email' => 'direccion@neurobiz.local'],
+            ['email' => 'equipo@neurobiz.local'],
             [
-                'name' => 'Dirección comercial',
+                'name' => 'Equipo Neurobiz',
                 'password' => Hash::make('password'),
-                'role' => Role::Direccion,
+                'role' => Role::Equipo,
                 'email_verified_at' => now(),
             ]
         );
 
+        // Mantener emails legacy apuntando a los nuevos roles.
+        User::query()->where('email', 'comercial@neurobiz.local')->update([
+            'role' => Role::Colaborador,
+            'name' => 'Colaborador Neurobiz',
+        ]);
+        User::query()->where('email', 'direccion@neurobiz.local')->update([
+            'role' => Role::Colaborador,
+        ]);
+
         $this->call(CatalogSeeder::class);
-        $admin->refresh();
     }
 }

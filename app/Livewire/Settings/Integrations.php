@@ -43,7 +43,7 @@ class Integrations extends Component
 
     public function mount(): void
     {
-        abort_unless(auth()->user()?->canManageSettings(), 403);
+        abort_unless(auth()->user()?->isAdmin(), 403);
 
         $cw = Integration::ofType('chatwoot');
         $this->cw_base_url = $cw?->base_url ?? '';

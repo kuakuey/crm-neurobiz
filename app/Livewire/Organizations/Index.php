@@ -20,11 +20,13 @@ class Index extends Component
 
     public function render()
     {
-        $organizations = Organization::query()
+        $organizationsQuery = Organization::query()
             ->withCount('people')
             ->when($this->q, fn ($q) => $q->where('name', 'like', '%'.$this->q.'%'))
-            ->latest()
-            ->paginate(15);
+            ->latest();
+
+        auth()->user()?->limitToOwnedCrm($organizationsQuery);
+        $organizations = $organizationsQuery->paginate(15);
 
         return view('livewire.organizations.index', compact('organizations'));
     }

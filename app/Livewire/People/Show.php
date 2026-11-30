@@ -27,12 +27,15 @@ class Show extends Component
 
     public function mount(Person $person): void
     {
+        abort_unless(auth()->user()?->canViewPerson($person), 403);
         $this->person = $person;
         $this->reload();
     }
 
     public function addActivity(): void
     {
+        abort_unless(auth()->user()?->canEditPerson($this->person), 403);
+
         $this->validate([
             'taskTitle' => ['required', 'string', 'max:255'],
             'taskType' => ['required', 'string'],
@@ -93,6 +96,7 @@ class Show extends Component
             'deals.offering',
             'activities.user',
             'activities.channel',
+            'meetings.organizer',
         ]);
     }
 }

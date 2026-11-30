@@ -1,6 +1,16 @@
 <?php
 
+use App\Http\Controllers\Webhooks\ChatwootWebhookController;
+use App\Http\Controllers\Webhooks\DiagnosticWebhookController;
 use App\Livewire\Activities\Index as ActivitiesIndex;
+use App\Livewire\Agenda\Board as AgendaBoard;
+use App\Livewire\Agenda\Book as AgendaBook;
+use App\Livewire\Agenda\BookingLinks as AgendaBookingLinks;
+use App\Livewire\Agenda\Calendars as AgendaCalendars;
+use App\Livewire\Agenda\Invitations as AgendaInvitations;
+use App\Livewire\Agenda\Meetings as AgendaMeetings;
+use App\Livewire\Agenda\MeetingShow as AgendaMeetingShow;
+use App\Livewire\Agenda\RespondInvitation;
 use App\Livewire\Auth\Login;
 use App\Livewire\Dashboard;
 use App\Livewire\Deals\Form as DealForm;
@@ -16,8 +26,12 @@ use App\Livewire\People\Show as PersonShow;
 use App\Livewire\Reports\Direction;
 use App\Livewire\Settings\Integrations;
 use App\Livewire\Settings\Users as SettingsUsers;
-use App\Http\Controllers\Webhooks\ChatwootWebhookController;
-use App\Http\Controllers\Webhooks\DiagnosticWebhookController;
+use App\Livewire\Sinergia\Calendar as SinergiaCalendar;
+use App\Livewire\Sinergia\Hey as SinergiaHey;
+use App\Livewire\Sinergia\HeyShow as SinergiaHeyShow;
+use App\Livewire\Sinergia\ProjectShow as SinergiaProjectShow;
+use App\Livewire\Sinergia\TaskShow as SinergiaTaskShow;
+use App\Livewire\Sinergia\Tasks as SinergiaTasks;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -41,8 +55,24 @@ Route::post('/webhooks/diagnostico', DiagnosticWebhookController::class)->name('
 
 Route::get('/embed/chatwoot', ChatwootPanel::class)->name('embed.chatwoot');
 
+Route::get('/reservar/{slug}', AgendaBook::class)->name('agenda.book');
+Route::get('/invitacion/{token}', RespondInvitation::class)->name('agenda.invitation');
+
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
+
+    Route::get('/agenda', AgendaBoard::class)->name('agenda.board');
+    Route::get('/agenda/reuniones', AgendaMeetings::class)->name('agenda.meetings');
+    Route::get('/agenda/reuniones/{meeting}', AgendaMeetingShow::class)->name('agenda.meetings.show');
+    Route::get('/agenda/enlaces', AgendaBookingLinks::class)->name('agenda.links');
+    Route::get('/agenda/invitaciones', AgendaInvitations::class)->name('agenda.invitations');
+
+    Route::get('/sinergia', SinergiaTasks::class)->name('sinergia.tasks');
+    Route::get('/sinergia/calendario', SinergiaCalendar::class)->name('sinergia.calendar');
+    Route::get('/sinergia/hey', SinergiaHey::class)->name('sinergia.hey');
+    Route::get('/sinergia/hey/{conversation}', SinergiaHeyShow::class)->name('sinergia.hey.show');
+    Route::get('/sinergia/proyectos/{project}', SinergiaProjectShow::class)->name('sinergia.projects.show');
+    Route::get('/sinergia/tareas/{task}', SinergiaTaskShow::class)->name('sinergia.tasks.show');
 
     Route::get('/contactos', PeopleIndex::class)->name('contactos.index');
     Route::get('/people', PeopleIndex::class)->name('people.index');
@@ -62,5 +92,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/activities', ActivitiesIndex::class)->name('activities.index');
     Route::get('/reports', Direction::class)->name('reports.index');
     Route::get('/settings/users', SettingsUsers::class)->name('settings.users');
+    Route::get('/settings/calendarios', AgendaCalendars::class)->name('settings.calendars');
     Route::get('/settings/integrations', Integrations::class)->name('settings.integrations');
 });

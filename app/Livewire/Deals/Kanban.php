@@ -27,6 +27,7 @@ class Kanban extends Component
     public function move(int $dealId, int $stageId, DealService $deals): void
     {
         $deal = Deal::query()->findOrFail($dealId);
+        abort_unless(auth()->user()?->canEditDeal($deal), 403);
         $deals->changeStage($deal, $stageId);
     }
 
@@ -35,13 +36,15 @@ class Kanban extends Component
         $pipelines = Pipeline::query()->with('stages')->orderBy('id')->get();
         $pipeline = $pipelines->firstWhere('id', $this->pipelineId) ?? $pipelines->first();
 
-        $deals = Deal::query()
+        $dealsQuery = Deal::query()
             ->with(['person', 'offering', 'owner'])
             ->where('pipeline_id', $pipeline?->id)
             ->where('status', '!=', 'lost')
-            ->orderByDesc('updated_at')
-            ->get()
-            ->groupBy('stage_id');
+            ->orderByDesc('updated_at');
+
+        auth()->user()?->limitToOwnedCrm($dealsQuery);
+
+        $deals = $dealsQuery->get()->groupBy('stage_id');
 
         return view('livewire.deals.kanban', compact('pipelines', 'pipeline', 'deals'));
     }
