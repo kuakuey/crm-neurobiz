@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'CRM Neurobiz' }} · Neurobiz</title>
+    @include('partials.favicons')
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=dm-sans:400,500,600,700" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -58,10 +59,14 @@
     ></div>
     <div class="flex min-h-screen">
         <aside id="app-sidebar" class="nav-drawer" :class="{ 'is-open': menuOpen }">
-            <div class="flex items-start justify-between gap-3 px-6 py-6">
-                <div>
-                    <div class="text-xs uppercase tracking-[0.2em] text-teal-300">Neurobiz</div>
-                </div>
+            <div class="flex items-center justify-between gap-3 px-6 py-6">
+                <a href="{{ route('dashboard') }}" wire:navigate.hover @click="menuOpen = false" class="block min-w-0">
+                    <img
+                        src="{{ asset('brand/logo-light.svg') }}"
+                        alt="Neurobiz"
+                        class="h-8 w-auto max-w-[9.5rem]"
+                    >
+                </a>
                 <button type="button" class="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white xl:hidden" @click="menuOpen = false" aria-label="Cerrar menú">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>

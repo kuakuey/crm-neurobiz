@@ -5,24 +5,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Ingresar' }} · CRM Neurobiz</title>
+    @include('partials.favicons')
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=dm-sans:400,500,600,700" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="min-h-screen bg-fixed bg-gradient-to-br from-violet-500 via-violet-700 to-fuchsia-600 font-sans antialiased">
-    <div class="pointer-events-none fixed -left-32 -top-32 h-96 w-96 rounded-full bg-white/25 blur-3xl" aria-hidden="true"></div>
-    <div class="pointer-events-none fixed -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full bg-fuchsia-300/30 blur-3xl" aria-hidden="true"></div>
-    <div class="relative flex min-h-screen items-center justify-center px-4">
-        <div class="glass-strong w-full max-w-md rounded-3xl p-8">
-            <div class="mb-6">
-                <div class="text-xs uppercase tracking-[0.25em] text-teal-700">Neurobiz</div>
-                <h1 class="mt-2 text-2xl font-semibold text-navy">CRM comercial</h1>
-                <p class="mt-1 text-sm text-slate-500">Memoria comercial de consultoría y coaching.</p>
+<body class="min-h-dvh font-sans antialiased text-slate-800">
+    <div class="login-shell grid min-h-dvh lg:grid-cols-2">
+        <aside class="login-brand relative hidden overflow-hidden lg:flex lg:flex-col lg:items-center lg:justify-center lg:p-12 xl:p-16">
+            <div class="login-brand-orb login-brand-orb--a" aria-hidden="true"></div>
+            <div class="login-brand-orb login-brand-orb--b" aria-hidden="true"></div>
+            <div class="login-brand-grid" aria-hidden="true"></div>
+
+            <div class="relative z-10 flex w-full max-w-md justify-center px-4">
+                <img
+                    src="{{ asset('brand/logo-light.svg') }}"
+                    alt="Neurobiz"
+                    class="login-brand-logo h-auto w-full max-w-[17rem]"
+                >
             </div>
-            {{ $slot }}
-        </div>
+        </aside>
+
+        <main class="relative flex min-h-dvh flex-col justify-center bg-[#f8f6fc] px-6 py-10 sm:px-10 lg:px-16 xl:px-24">
+            <div class="login-form-panel mx-auto w-full max-w-sm">
+                <div class="mb-10 lg:mb-12">
+                    <img
+                        src="{{ asset('brand/logo.svg') }}"
+                        alt="Neurobiz"
+                        class="h-9 w-auto lg:hidden"
+                    >
+                    <h1 class="mt-8 text-lg font-semibold tracking-tight text-navy lg:mt-0">Ingresar</h1>
+                </div>
+
+                {{ $slot }}
+            </div>
+        </main>
     </div>
+
     @include('partials.ajax-ui')
     @livewireScripts
 </body>
