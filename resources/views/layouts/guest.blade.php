@@ -33,7 +33,7 @@
                     <img
                         src="{{ asset('brand/logo.svg') }}"
                         alt="Neurobiz"
-                        class="h-9 w-auto lg:hidden"
+                        class="mx-auto h-9 w-auto lg:hidden"
                     >
                     <h1 class="mt-8 text-lg font-semibold tracking-tight text-navy lg:mt-0">Ingresar</h1>
                 </div>
