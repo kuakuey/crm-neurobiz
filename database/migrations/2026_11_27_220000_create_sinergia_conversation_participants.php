@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->timestamp('last_read_at')->nullable();
             $table->timestamps();
-            $table->unique(['conversation_id', 'user_id']);
+            $table->unique(['conversation_id', 'user_id'], 'sinergia_conv_user_unique');
         });
 
         $now = now();
