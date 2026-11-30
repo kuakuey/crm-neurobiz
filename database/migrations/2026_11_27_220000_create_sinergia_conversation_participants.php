@@ -9,14 +9,23 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('sinergia_conversation_participants', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('conversation_id')->constrained('sinergia_conversations')->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->timestamp('last_read_at')->nullable();
-            $table->timestamps();
-            $table->unique(['conversation_id', 'user_id'], 'sinergia_conv_user_unique');
-        });
+        if (! Schema::hasTable('sinergia_conversation_participants')) {
+            Schema::create('sinergia_conversation_participants', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('conversation_id')
+                    ->constrained('sinergia_conversations')
+                    ->cascadeOnDelete();
+                $table->foreignId('user_id')
+                    ->constrained('users')
+                    ->cascadeOnDelete();
+                $table->timestamp('last_read_at')->nullable();
+                $table->timestamps();
+                // Nombre corto: el auto-generado supera el límite de 64 de MySQL.
+                $table->unique(['conversation_id', 'user_id'], 'sinergia_conv_user_unique');
+            });
+        } else {
+            $this->ensureShortUniqueIndex();
+        }
 
         $now = now();
 
@@ -56,5 +65,30 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('sinergia_conversation_participants');
+    }
+
+    private function ensureShortUniqueIndex(): void
+    {
+        $indexes = collect(Schema::getIndexes('sinergia_conversation_participants'));
+
+        if ($indexes->contains(fn (array $index) => ($index['name'] ?? '') === 'sinergia_conv_user_unique')) {
+            return;
+        }
+
+        // Quitar un índice único previo con el nombre largo (si llegó a crearse).
+        $legacy = $indexes->first(function (array $index) {
+            return ($index['unique'] ?? false)
+                && ($index['columns'] ?? []) === ['conversation_id', 'user_id'];
+        });
+
+        if ($legacy) {
+            Schema::table('sinergia_conversation_participants', function (Blueprint $table) use ($legacy) {
+                $table->dropUnique($legacy['name']);
+            });
+        }
+
+        Schema::table('sinergia_conversation_participants', function (Blueprint $table) {
+            $table->unique(['conversation_id', 'user_id'], 'sinergia_conv_user_unique');
+        });
     }
 };
