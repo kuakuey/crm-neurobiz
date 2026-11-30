@@ -108,4 +108,27 @@ class UserManagementTest extends TestCase
 
         $this->assertSame(Role::Admin, $admin->fresh()->role);
     }
+
+    public function test_admin_can_delete_another_user(): void
+    {
+        $admin = User::factory()->create(['role' => Role::Admin]);
+        $user = User::factory()->create(['role' => Role::Colaborador]);
+
+        Livewire::actingAs($admin)
+            ->test(Users::class)
+            ->call('delete', $user->id);
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    }
+
+    public function test_admin_cannot_delete_themselves(): void
+    {
+        $admin = User::factory()->create(['role' => Role::Admin]);
+
+        Livewire::actingAs($admin)
+            ->test(Users::class)
+            ->call('delete', $admin->id);
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
 }

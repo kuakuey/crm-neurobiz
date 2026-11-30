@@ -11,7 +11,7 @@
                     <th class="px-4 py-3">Nombre</th>
                     <th class="px-4 py-3">Correo</th>
                     <th class="px-4 py-3">Rol</th>
-                    <th class="px-4 py-3"></th>
+                    <th class="px-4 py-3 text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -20,8 +20,36 @@
                         <td class="px-4 py-3 font-medium">{{ $user->name }}</td>
                         <td class="px-4 py-3">{{ $user->email }}</td>
                         <td class="px-4 py-3">{{ $user->role?->label() }}</td>
-                        <td class="px-4 py-3 text-right">
-                            <button type="button" wire:click="edit({{ $user->id }})" class="text-sm text-teal-700">Editar</button>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center justify-end gap-1">
+                                <button
+                                    type="button"
+                                    wire:click="edit({{ $user->id }})"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-teal-700"
+                                    title="Editar"
+                                    aria-label="Editar usuario"
+                                >
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                                    </svg>
+                                </button>
+                                <button
+                                    type="button"
+                                    wire:click="delete({{ $user->id }})"
+                                    wire:confirm="¿Eliminar a {{ $user->name }}? Esta acción no se puede deshacer."
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                                    title="Eliminar"
+                                    aria-label="Eliminar usuario"
+                                >
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 6V4h8v2"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 6l-1 14H6L5 6"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 11v6M14 11v6"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 @empty

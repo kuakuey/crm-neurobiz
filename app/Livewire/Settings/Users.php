@@ -60,6 +60,32 @@ class Users extends Component
         $this->resetForm();
     }
 
+    public function delete(int $userId): void
+    {
+        abort_unless(auth()->user()?->isAdmin(), 403);
+
+        $user = User::query()->findOrFail($userId);
+
+        if ((int) $user->id === (int) auth()->id()) {
+            session()->flash('status', 'No puedes eliminar tu propio usuario.');
+
+            return;
+        }
+
+        if ($user->role === Role::Admin && User::query()->where('role', Role::Admin)->count() <= 1) {
+            session()->flash('status', 'Debe quedar al menos un usuario Administrador.');
+
+            return;
+        }
+
+        $user->delete();
+        session()->flash('status', 'Usuario eliminado.');
+
+        if ($this->userId === $userId) {
+            $this->resetForm();
+        }
+    }
+
     public function save(): void
     {
         abort_unless(auth()->user()?->isAdmin(), 403);
