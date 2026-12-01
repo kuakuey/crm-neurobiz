@@ -16,7 +16,7 @@
     $agendaOpen = request()->routeIs('agenda.*');
     $sinergiaOpen = request()->routeIs('sinergia.*');
     $settingsOpen = request()->routeIs('settings.*');
-    $showSettings = (bool) auth()->user()?->isAdmin();
+    $showSettings = true;
     $navLink = fn (bool $active) => $active
         ? 'bg-white/20 text-white shadow-inner ring-1 ring-white/25'
         : 'text-slate-300 hover:bg-white/5 hover:text-white';
@@ -155,13 +155,6 @@
                             </svg>
                             <span>Tareas</span>
                         </a>
-                        <a href="{{ route('sinergia.calendar') }}" wire:navigate.hover @click="menuOpen = false"
-                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('sinergia.calendar')) }}">
-                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 3v3m8-3v3M4.5 9h15M6 5.5h12A1.5 1.5 0 0 1 19.5 7v12A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19V7A1.5 1.5 0 0 1 6 5.5Z"/>
-                            </svg>
-                            <span>Calendario</span>
-                        </a>
                         <a href="{{ route('sinergia.hey') }}" wire:navigate.hover @click="menuOpen = false"
                            class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('sinergia.hey*')) }}">
                             <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -229,6 +222,13 @@
                             </svg>
                         </button>
                         <div x-show="groups.settings" x-cloak class="mb-2 mt-1 ml-3 space-y-1 border-l border-white/10 pl-2">
+                            <a href="{{ route('settings.notifications') }}" wire:navigate.hover @click="menuOpen = false"
+                               class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('settings.notifications')) }}">
+                                <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"/>
+                                </svg>
+                                <span>Notificaciones</span>
+                            </a>
                             @if (auth()->user()?->isAdmin())
                                 <a href="{{ route('settings.users') }}" wire:navigate.hover @click="menuOpen = false"
                                    class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('settings.users')) }}">
@@ -244,14 +244,14 @@
                                     </svg>
                                     <span>Calendarios</span>
                                 </a>
+                                <a href="{{ route('settings.integrations') }}" wire:navigate.hover @click="menuOpen = false"
+                                   class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('settings.integrations')) }}">
+                                    <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 8h3V5a2 2 0 1 1 4 0v3h3a2 2 0 1 1 0 4h-3v3a2 2 0 1 1-4 0v-3H8a2 2 0 1 1 0-4Z"/>
+                                    </svg>
+                                    <span>Integraciones</span>
+                                </a>
                             @endif
-                            <a href="{{ route('settings.integrations') }}" wire:navigate.hover @click="menuOpen = false"
-                               class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('settings.integrations')) }}">
-                                <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 8h3V5a2 2 0 1 1 4 0v3h3a2 2 0 1 1 0 4h-3v3a2 2 0 1 1-4 0v-3H8a2 2 0 1 1 0-4Z"/>
-                                </svg>
-                                <span>Integraciones</span>
-                            </a>
                         </div>
                     </div>
                 @endif
@@ -284,6 +284,7 @@
         </div>
     </div>
     @include('partials.ajax-ui')
+    @livewire('desktop-notifier')
     @livewireScripts
 </body>
 </html>

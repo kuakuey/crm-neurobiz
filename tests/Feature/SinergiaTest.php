@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\SinergiaTaskStatus;
-use App\Livewire\Sinergia\Calendar;
 use App\Livewire\Sinergia\Hey;
 use App\Livewire\Sinergia\HeyShow;
 use App\Livewire\Sinergia\TaskShow;
@@ -13,7 +12,6 @@ use App\Models\Sinergia\Message;
 use App\Models\Sinergia\Project;
 use App\Models\Sinergia\Task;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -34,7 +32,6 @@ class SinergiaTest extends TestCase
             ->assertSee('Tareas')
             ->assertSee('Sinergia');
 
-        $this->get(route('sinergia.calendar'))->assertOk()->assertSee('Calendario');
         $this->get(route('sinergia.hey'))->assertOk()->assertSee('Hey!');
     }
 
@@ -442,31 +439,6 @@ class SinergiaTest extends TestCase
             'user_id' => $user->id,
             'body' => '¿Podemos subir contraste?',
         ]);
-    }
-
-    public function test_calendar_shows_task_on_due_date(): void
-    {
-        Carbon::setTestNow(Carbon::parse('2026-11-27 10:00:00'));
-
-        $user = User::factory()->create();
-        $project = $this->makeProject($user, 'Banners Web');
-        $task = $this->makeTask($project, $user, 'Banner para el inicio', [
-            'due_at' => Carbon::parse('2026-11-27 15:00:00'),
-        ]);
-
-        Livewire::actingAs($user)
-            ->test(Calendar::class)
-            ->assertSet('selectedDate', '2026-11-27')
-            ->assertSee('Banner para el inicio')
-            ->assertSee('Banners Web');
-
-        Livewire::actingAs($user)
-            ->test(Calendar::class)
-            ->call('selectDay', '2026-11-28')
-            ->assertDontSee('Banner para el inicio');
-
-        $this->assertSame(SinergiaTaskStatus::Pendiente, $task->status);
-        Carbon::setTestNow();
     }
 
     private function makeProject(User $user, string $name): Project

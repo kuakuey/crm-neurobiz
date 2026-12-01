@@ -24,9 +24,9 @@ use App\Livewire\People\Form as PersonForm;
 use App\Livewire\People\Index as PeopleIndex;
 use App\Livewire\People\Show as PersonShow;
 use App\Livewire\Reports\Direction;
+use App\Livewire\Settings\DesktopNotifications as SettingsDesktopNotifications;
 use App\Livewire\Settings\Integrations;
 use App\Livewire\Settings\Users as SettingsUsers;
-use App\Livewire\Sinergia\Calendar as SinergiaCalendar;
 use App\Livewire\Sinergia\Hey as SinergiaHey;
 use App\Livewire\Sinergia\HeyShow as SinergiaHeyShow;
 use App\Livewire\Sinergia\ProjectShow as SinergiaProjectShow;
@@ -68,7 +68,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/agenda/invitaciones', AgendaInvitations::class)->name('agenda.invitations');
 
     Route::get('/sinergia', SinergiaTasks::class)->name('sinergia.tasks');
-    Route::get('/sinergia/calendario', SinergiaCalendar::class)->name('sinergia.calendar');
     Route::get('/sinergia/hey', SinergiaHey::class)->name('sinergia.hey');
     Route::get('/sinergia/hey/{conversation}', SinergiaHeyShow::class)->name('sinergia.hey.show');
     Route::get('/sinergia/proyectos/{project}', SinergiaProjectShow::class)->name('sinergia.projects.show');
@@ -91,6 +90,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/activities', ActivitiesIndex::class)->name('activities.index');
     Route::get('/reports', Direction::class)->name('reports.index');
+    Route::get('/settings/notificaciones', SettingsDesktopNotifications::class)->name('settings.notifications');
     Route::get('/settings/users', SettingsUsers::class)->name('settings.users');
     Route::get('/settings/calendarios', AgendaCalendars::class)->name('settings.calendars');
     Route::get('/settings/integrations', Integrations::class)->name('settings.integrations');

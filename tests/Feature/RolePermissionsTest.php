@@ -32,8 +32,11 @@ class RolePermissionsTest extends TestCase
         $this->actingAs($colaborador)->get(route('settings.calendars'))->assertForbidden();
         $this->actingAs($colaborador)->get(route('settings.integrations'))->assertForbidden();
 
-        $this->actingAs($equipo)->get(route('dashboard'))->assertOk()->assertDontSee('Configuración');
-        $this->actingAs($colaborador)->get(route('dashboard'))->assertOk()->assertDontSee('Configuración');
+        $this->actingAs($equipo)->get(route('settings.notifications'))->assertOk()->assertSee('Notificación de prueba');
+        $this->actingAs($colaborador)->get(route('settings.notifications'))->assertOk()->assertSee('Enviar notificación de prueba');
+
+        $this->actingAs($equipo)->get(route('dashboard'))->assertOk()->assertSee('Configuración')->assertSee('Notificaciones')->assertDontSee('>Usuarios<', false);
+        $this->actingAs($colaborador)->get(route('dashboard'))->assertOk()->assertSee('Configuración')->assertDontSee(route('settings.users'), false);
     }
 
     public function test_equipo_does_not_see_unassigned_contacts(): void

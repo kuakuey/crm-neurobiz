@@ -41,29 +41,34 @@
     }
 }
 
-/* Calendario Sinergia: altura completa, 50% / 50% */
-.sinergia-calendar-layout {
+/* Calendarios compartidos (Agenda / Sinergia / Dashboard): 60% mes / 40% detalle */
+.app-calendar-shell {
     flex-direction: column;
 }
 
-.sinergia-calendar-month,
-.sinergia-calendar-tasks {
+.app-calendar-month,
+.app-calendar-side {
     width: 100%;
-    min-height: 18rem;
+    min-height: 16rem;
     flex: 1 1 auto;
 }
 
 @media (min-width: 768px) {
-    .sinergia-calendar-layout {
+    .app-calendar-shell {
         flex-direction: row;
         align-items: stretch;
     }
 
-    .sinergia-calendar-month,
-    .sinergia-calendar-tasks {
-        width: 50%;
+    .app-calendar-month {
+        width: 60%;
         min-height: 0;
-        flex: 1 1 50%;
+        flex: 0 0 60%;
+    }
+
+    .app-calendar-side {
+        width: 40%;
+        min-height: 0;
+        flex: 0 0 40%;
     }
 }
 

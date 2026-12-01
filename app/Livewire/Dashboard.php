@@ -3,11 +3,12 @@
 namespace App\Livewire;
 
 use App\Enums\MeetingStatus;
-use App\Models\Activity;
+use App\Livewire\Sinergia\Concerns\LoadsHeyConversations;
 use App\Models\Calendar;
-use App\Models\Deal;
 use App\Models\Meeting;
-use App\Models\Person;
+use App\Models\Sinergia\Task;
+use App\Support\AgendaLabels;
+use Carbon\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -16,32 +17,166 @@ use Livewire\Component;
 #[Title('Inicio')]
 class Dashboard extends Component
 {
+    use LoadsHeyConversations;
+
+    public string $month = '';
+
+    public string $selectedDate = '';
+
+    public ?string $previewType = null;
+
+    public ?int $previewId = null;
+
+    public function mount(): void
+    {
+        $today = now();
+        $this->month = $today->format('Y-m');
+        $this->selectedDate = $today->toDateString();
+    }
+
+    public function previousMonth(): void
+    {
+        $this->month = Carbon::parse($this->month.'-01')->subMonth()->format('Y-m');
+    }
+
+    public function nextMonth(): void
+    {
+        $this->month = Carbon::parse($this->month.'-01')->addMonth()->format('Y-m');
+    }
+
+    public function selectDay(string $date): void
+    {
+        $this->selectedDate = Carbon::parse($date)->toDateString();
+        $this->month = Carbon::parse($this->selectedDate)->format('Y-m');
+    }
+
+    public function openTaskPreview(int $taskId): void
+    {
+        $task = Task::query()->forUser(auth()->user())->findOrFail($taskId);
+        $this->previewType = 'task';
+        $this->previewId = $task->id;
+    }
+
+    public function openMeetingPreview(int $meetingId): void
+    {
+        $meeting = Meeting::query()
+            ->where('user_id', auth()->id())
+            ->findOrFail($meetingId);
+        $this->previewType = 'meeting';
+        $this->previewId = $meeting->id;
+    }
+
+    public function closePreview(): void
+    {
+        $this->previewType = null;
+        $this->previewId = null;
+    }
+
     public function render()
     {
-        $openDeals = Deal::query()->where('status', 'open');
-        $timezone = Calendar::query()->where('user_id', auth()->id())->value('timezone') ?: 'America/Guayaquil';
-        $todayStart = now($timezone)->startOfDay()->utc();
-        $todayEnd = now($timezone)->endOfDay()->utc();
+        $user = auth()->user();
+        $timezone = Calendar::query()->where('user_id', $user->id)->value('timezone')
+            ?: config('app.timezone', 'America/Guayaquil');
+
+        $cursor = Carbon::parse($this->month.'-01');
+        $gridStart = $cursor->copy()->startOfMonth()->startOfWeek(Carbon::MONDAY);
+        $gridEnd = $gridStart->copy()->addDays(41);
+
+        $notifications = $this->heyConversationsFor($user, 'abiertos')
+            ->filter(fn ($conversation) => (int) ($conversation->unread_count ?? 0) > 0)
+            ->take(6)
+            ->values();
+
+        $tasks = Task::query()
+            ->forUser($user)
+            ->pending()
+            ->with(['project', 'assignees'])
+            ->whereNotNull('due_at')
+            ->whereBetween('due_at', [
+                $gridStart->copy()->startOfDay(),
+                $gridEnd->copy()->endOfDay(),
+            ])
+            ->orderBy('due_at')
+            ->get();
+
+        $meetings = Meeting::query()
+            ->with(['calendar', 'person'])
+            ->where('user_id', $user->id)
+            ->where('status', MeetingStatus::Scheduled)
+            ->whereBetween('starts_at', [
+                $gridStart->copy()->startOfDay()->utc(),
+                $gridEnd->copy()->endOfDay()->utc(),
+            ])
+            ->orderBy('starts_at')
+            ->get();
+
+        $tasksByDay = [];
+        foreach ($tasks as $task) {
+            $tasksByDay[$task->due_at->toDateString()][] = $task;
+        }
+
+        $meetingsByDay = [];
+        foreach ($meetings as $meeting) {
+            $key = $meeting->starts_at->copy()->timezone($meeting->timezone ?: $timezone)->toDateString();
+            $meetingsByDay[$key][] = $meeting;
+        }
+
+        $days = [];
+        for ($i = 0; $i < 42; $i++) {
+            $day = $gridStart->copy()->addDays($i);
+            $key = $day->toDateString();
+            $dayTasks = collect($tasksByDay[$key] ?? []);
+            $dayMeetings = collect($meetingsByDay[$key] ?? []);
+            $days[] = [
+                'date' => $key,
+                'label' => $day->day,
+                'inMonth' => $day->month === $cursor->month,
+                'isToday' => $key === now($timezone)->toDateString(),
+                'taskCount' => $dayTasks->count(),
+                'meetingCount' => $dayMeetings->count(),
+                'count' => $dayTasks->count() + $dayMeetings->count(),
+            ];
+        }
+
+        $selectedTasks = collect($tasksByDay[$this->selectedDate] ?? []);
+        $selectedMeetings = collect($meetingsByDay[$this->selectedDate] ?? []);
+        $todayKey = now($timezone)->toDateString();
+        $notificationsCount = $notifications->sum(fn ($c) => (int) ($c->unread_count ?? 0));
+
+        $previewTask = null;
+        $previewMeeting = null;
+        if ($this->previewType === 'task' && $this->previewId) {
+            $previewTask = Task::query()
+                ->forUser($user)
+                ->with(['project', 'assignees', 'creator'])
+                ->find($this->previewId);
+            if (! $previewTask) {
+                $this->closePreview();
+            }
+        } elseif ($this->previewType === 'meeting' && $this->previewId) {
+            $previewMeeting = Meeting::query()
+                ->with(['calendar', 'person', 'organizer', 'guests'])
+                ->where('user_id', $user->id)
+                ->find($this->previewId);
+            if (! $previewMeeting) {
+                $this->closePreview();
+            }
+        }
 
         return view('livewire.dashboard', [
-            'leadsThisWeek' => Person::query()->where('created_at', '>=', now()->startOfWeek())->count(),
-            'openDeals' => (clone $openDeals)->count(),
-            'pipelineValue' => (clone $openDeals)->sum('amount'),
-            'tasksToday' => Activity::query()->dueToday()->count(),
-            'overdue' => Activity::query()->overdue()->count(),
-            'recentPeople' => Person::query()->latest()->limit(6)->get(),
-            'todayTasks' => Activity::query()->pending()->where(function ($q) {
-                $q->whereDate('due_at', today())
-                    ->orWhere(fn ($q2) => $q2->whereNotNull('due_at')->where('due_at', '<', now()));
-            })->with(['person', 'deal'])->orderBy('due_at')->limit(8)->get(),
-            'meetingsToday' => Meeting::query()
-                ->with('calendar')
-                ->where('user_id', auth()->id())
-                ->where('status', MeetingStatus::Scheduled)
-                ->whereBetween('starts_at', [$todayStart, $todayEnd])
-                ->orderBy('starts_at')
-                ->limit(5)
-                ->get(),
+            'notifications' => $notifications,
+            'notificationsCount' => $notificationsCount,
+            'tasksTodayCount' => count($tasksByDay[$todayKey] ?? []),
+            'eventsTodayCount' => count($meetingsByDay[$todayKey] ?? []),
+            'days' => $days,
+            'weekdayLabels' => array_values(AgendaLabels::shortWeekdays()),
+            'monthLabel' => ucfirst(AgendaLabels::monthName((int) $cursor->month)).' '.$cursor->year,
+            'selectedTasks' => $selectedTasks,
+            'selectedMeetings' => $selectedMeetings,
+            'selectedLabel' => Carbon::parse($this->selectedDate)->locale('es')->isoFormat('dddd D [de] MMMM'),
+            'todayLabel' => now($timezone)->locale('es')->isoFormat('dddd D [de] MMMM'),
+            'previewTask' => $previewTask,
+            'previewMeeting' => $previewMeeting,
         ]);
     }
 }

@@ -12,7 +12,7 @@ class AuthenticationTest extends TestCase
 
     public function test_login_screen_is_shown(): void
     {
-        $this->get('/login')->assertOk()->assertSee('CRM comercial');
+        $this->get('/login')->assertOk()->assertSee('Ingresar');
     }
 
     public function test_guest_is_redirected_to_login(): void
@@ -25,6 +25,11 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('Leads esta semana');
+        $this->actingAs($user)->get('/dashboard')->assertOk()
+            ->assertSee('Inicio')
+            ->assertSee('Tareas hoy')
+            ->assertSee('Eventos hoy')
+            ->assertSee('Notificaciones Hey!')
+            ->assertSee('Tareas y eventos');
     }
 }

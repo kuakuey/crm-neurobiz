@@ -105,11 +105,6 @@ class Board extends Component
             ];
         }
 
-        $monthMeetings = Meeting::query()
-            ->when($calendarId, fn ($query) => $query->where('calendar_id', $calendarId))
-            ->whereBetween('starts_at', [$cursor->copy()->startOfMonth()->utc(), $cursor->copy()->endOfMonth()->utc()])
-            ->get();
-
         return view('livewire.agenda.board', [
             'days' => $days,
             'weekdayLabels' => array_values(AgendaLabels::shortWeekdays()),
@@ -119,14 +114,6 @@ class Board extends Component
             'calendars' => $calendars,
             'hasCalendars' => $calendars->isNotEmpty(),
             'hasOwnCalendar' => $ownCalendars->isNotEmpty(),
-            'upcoming' => Meeting::query()
-                ->with(['person', 'calendar', 'organizer'])
-                ->where('status', MeetingStatus::Scheduled)
-                ->when($calendarId, fn ($query) => $query->where('calendar_id', $calendarId))
-                ->where('ends_at', '>=', now())
-                ->orderBy('starts_at')
-                ->limit(6)
-                ->get(),
             'pendingInvites' => MeetingGuest::query()
                 ->where(function ($query) use ($user) {
                     $query->where('user_id', $user->id)->orWhere('email', strtolower($user->email));
@@ -134,12 +121,6 @@ class Board extends Component
                 ->where('status', GuestStatus::Pending)
                 ->whereHas('meeting', fn ($query) => $query->where('status', MeetingStatus::Scheduled))
                 ->count(),
-            'stats' => [
-                'Hoy' => collect($byDay[now($timezone)->toDateString()] ?? [])->where('status', MeetingStatus::Scheduled)->count(),
-                'Programadas' => $monthMeetings->where('status', MeetingStatus::Scheduled)->count(),
-                'Realizadas' => $monthMeetings->where('status', MeetingStatus::Completed)->count(),
-                'Canceladas' => $monthMeetings->where('status', MeetingStatus::Cancelled)->count(),
-            ],
             'timezone' => $timezone,
             'canCreate' => $ownCalendars->isNotEmpty(),
         ]);
