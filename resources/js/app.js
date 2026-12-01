@@ -4,7 +4,7 @@ import './bootstrap';
  * Notificaciones de escritorio (permiso del navegador + preferencia local).
  */
 window.neurobizDesktopNotifier = (options = {}) => ({
-    appName: options.appName || 'CRM Neurobiz',
+    appName: options.appName || 'NeuroBiz Suite',
     icon: options.icon || '/brand/mark.svg',
     prefKey: 'neurobiz:desktop-notifications',
     seenKey: 'neurobiz:desktop-seen',

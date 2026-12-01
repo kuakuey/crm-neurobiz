@@ -8,7 +8,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.guest')]
-#[Title('Ingresar · CRM Neurobiz')]
+#[Title('Ingresar')]
 class Login extends Component
 {
     public string $email = '';

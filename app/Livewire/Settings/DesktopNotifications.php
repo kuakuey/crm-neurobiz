@@ -13,7 +13,7 @@ class DesktopNotifications extends Component
     public function render()
     {
         return view('livewire.settings.desktop-notifications', [
-            'appName' => config('app.name', 'CRM Neurobiz'),
+            'appName' => config('app.name', 'NeuroBiz Suite'),
         ]);
     }
 }
