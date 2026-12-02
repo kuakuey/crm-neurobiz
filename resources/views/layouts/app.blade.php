@@ -16,6 +16,7 @@
     $agendaOpen = request()->routeIs('agenda.*');
     $sinergiaOpen = request()->routeIs('sinergia.*');
     $settingsOpen = request()->routeIs('settings.*');
+    $productsOpen = request()->routeIs('products.*');
     $showSettings = true;
     $navLink = fn (bool $active) => $active
         ? 'bg-white/20 text-white shadow-inner ring-1 ring-white/25'
@@ -104,6 +105,14 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7"/>
                             </svg>
                             <span>Tablero</span>
+                        </a>
+                        <a href="{{ route('agenda.events') }}" wire:navigate.hover @click="menuOpen = false"
+                           class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('agenda.events')) }}">
+                            <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4.5 9h15M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/>
+                                <path stroke-linecap="round" d="M8 13h3M8 17h8"/>
+                            </svg>
+                            <span>Eventos</span>
                         </a>
                         <a href="{{ route('agenda.meetings') }}" wire:navigate.hover @click="menuOpen = false"
                            class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('agenda.meetings*')) }}">
@@ -205,6 +214,15 @@
                     </div>
                 </div>
 
+                <a href="{{ route('products.index') }}" wire:navigate.hover @click="menuOpen = false"
+                   class="flex items-center gap-4 rounded-lg px-3 py-2.5 text-sm {{ $navLink($productsOpen) }}">
+                    <svg class="h-5 w-5 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7.5 12 3 4 7.5v9L12 21l8-4.5v-9Z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/>
+                    </svg>
+                    <span>Productos</span>
+                </a>
+
                 @if ($showSettings)
                     <div>
                         <button
@@ -250,6 +268,14 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 8h3V5a2 2 0 1 1 4 0v3h3a2 2 0 1 1 0 4h-3v3a2 2 0 1 1-4 0v-3H8a2 2 0 1 1 0-4Z"/>
                                     </svg>
                                     <span>Integraciones</span>
+                                </a>
+                                <a href="{{ route('settings.api-tester') }}" wire:navigate.hover @click="menuOpen = false"
+                                   class="flex items-center gap-4 rounded-lg px-3 py-2 text-sm {{ $childLink(request()->routeIs('settings.api-tester')) }}">
+                                    <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h10M4 17h7"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m15 14 5 3-5 3v-6Z"/>
+                                    </svg>
+                                    <span>Probar APIs</span>
                                 </a>
                             @endif
                         </div>

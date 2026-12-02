@@ -7,6 +7,7 @@ use App\Livewire\Agenda\Board as AgendaBoard;
 use App\Livewire\Agenda\Book as AgendaBook;
 use App\Livewire\Agenda\BookingLinks as AgendaBookingLinks;
 use App\Livewire\Agenda\Calendars as AgendaCalendars;
+use App\Livewire\Agenda\Events as AgendaEvents;
 use App\Livewire\Agenda\Invitations as AgendaInvitations;
 use App\Livewire\Agenda\Meetings as AgendaMeetings;
 use App\Livewire\Agenda\MeetingShow as AgendaMeetingShow;
@@ -23,7 +24,9 @@ use App\Livewire\Organizations\Show as OrganizationShow;
 use App\Livewire\People\Form as PersonForm;
 use App\Livewire\People\Index as PeopleIndex;
 use App\Livewire\People\Show as PersonShow;
+use App\Livewire\Products\Index as ProductsIndex;
 use App\Livewire\Reports\Direction;
+use App\Livewire\Settings\ApiTester as SettingsApiTester;
 use App\Livewire\Settings\DesktopNotifications as SettingsDesktopNotifications;
 use App\Livewire\Settings\Integrations;
 use App\Livewire\Settings\Users as SettingsUsers;
@@ -62,6 +65,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
 
     Route::get('/agenda', AgendaBoard::class)->name('agenda.board');
+    Route::get('/agenda/eventos', AgendaEvents::class)->name('agenda.events');
     Route::get('/agenda/reuniones', AgendaMeetings::class)->name('agenda.meetings');
     Route::get('/agenda/reuniones/{meeting}', AgendaMeetingShow::class)->name('agenda.meetings.show');
     Route::get('/agenda/enlaces', AgendaBookingLinks::class)->name('agenda.links');
@@ -88,10 +92,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/deals/create', DealForm::class)->name('deals.create');
     Route::get('/deals/{deal}', DealShow::class)->name('deals.show');
 
+    Route::get('/productos', ProductsIndex::class)->name('products.index');
+
     Route::get('/activities', ActivitiesIndex::class)->name('activities.index');
     Route::get('/reports', Direction::class)->name('reports.index');
     Route::get('/settings/notificaciones', SettingsDesktopNotifications::class)->name('settings.notifications');
     Route::get('/settings/users', SettingsUsers::class)->name('settings.users');
     Route::get('/settings/calendarios', AgendaCalendars::class)->name('settings.calendars');
     Route::get('/settings/integrations', Integrations::class)->name('settings.integrations');
+    Route::get('/settings/api-tester', SettingsApiTester::class)->name('settings.api-tester');
 });

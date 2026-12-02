@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ActivitiesController;
+use App\Http\Controllers\Api\V1\CalendarsController;
 use App\Http\Controllers\Api\V1\DealsController;
+use App\Http\Controllers\Api\V1\EventsController;
 use App\Http\Controllers\Api\V1\PeopleController;
+use App\Http\Controllers\Api\V1\ProductsController;
 use App\Http\Controllers\Api\V1\WebhookLogsController;
 use App\Http\Controllers\Api\V1\WhatsappIngestionController;
 use Illuminate\Support\Facades\Route;
@@ -24,4 +27,13 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
 
     Route::get('/webhooks/inbound', [WebhookLogsController::class, 'inbound']);
     Route::post('/events/{event}/retry', [WebhookLogsController::class, 'retryOutbound']);
+
+    Route::get('/events', [EventsController::class, 'index']);
+    Route::get('/events/{meeting}', [EventsController::class, 'show']);
+
+    Route::get('/calendars', [CalendarsController::class, 'index']);
+    Route::get('/calendars/{calendar}', [CalendarsController::class, 'show']);
+
+    Route::get('/products', [ProductsController::class, 'index']);
+    Route::get('/products/{offering}', [ProductsController::class, 'show']);
 });
