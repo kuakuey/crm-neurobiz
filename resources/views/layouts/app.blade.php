@@ -283,8 +283,10 @@
                 @endif
             </nav>
             <div class="border-t border-white/10 p-4 text-sm">
-                <div class="font-medium">{{ auth()->user()->name }}</div>
-                <div class="text-xs text-slate-300">{{ auth()->user()->role?->label() }}</div>
+                <a href="{{ route('profile.edit') }}" wire:navigate.hover @click="menuOpen = false" class="block rounded-lg px-1 py-1 hover:bg-white/5 {{ request()->routeIs('profile.edit') ? 'bg-white/10' : '' }}">
+                    <div class="font-medium text-white">{{ auth()->user()->name }}</div>
+                    <div class="text-xs text-slate-300">{{ auth()->user()->role?->label() }} · Mi perfil</div>
+                </a>
                 <form method="POST" action="{{ route('logout') }}" class="mt-3">
                     @csrf
                     <button class="text-xs text-teal-200 hover:text-white">Cerrar sesión</button>

@@ -25,6 +25,7 @@ use App\Livewire\People\Form as PersonForm;
 use App\Livewire\People\Index as PeopleIndex;
 use App\Livewire\People\Show as PersonShow;
 use App\Livewire\Products\Index as ProductsIndex;
+use App\Livewire\Profile;
 use App\Livewire\Reports\Direction;
 use App\Livewire\Settings\ApiTester as SettingsApiTester;
 use App\Livewire\Settings\DesktopNotifications as SettingsDesktopNotifications;
@@ -96,6 +97,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/activities', ActivitiesIndex::class)->name('activities.index');
     Route::get('/reports', Direction::class)->name('reports.index');
+    Route::get('/perfil', Profile::class)->name('profile.edit');
     Route::get('/settings/notificaciones', SettingsDesktopNotifications::class)->name('settings.notifications');
     Route::get('/settings/users', SettingsUsers::class)->name('settings.users');
     Route::get('/settings/calendarios', AgendaCalendars::class)->name('settings.calendars');
