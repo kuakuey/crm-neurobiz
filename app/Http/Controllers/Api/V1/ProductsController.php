@@ -24,6 +24,7 @@ class ProductsController extends Controller
                 $q->where(function ($inner) use ($like) {
                     $inner->where('name', 'like', $like)
                         ->orWhere('slug', 'like', $like)
+                        ->orWhere('short_description', 'like', $like)
                         ->orWhere('description', 'like', $like);
                 });
             })
@@ -46,13 +47,23 @@ class ProductsController extends Controller
 
     private function serialize(Offering $product, bool $detailed = false): array
     {
+        $amount = $product->default_amount !== null ? (float) $product->default_amount : null;
+        $longDescription = $product->description;
+
         $payload = [
             'id' => $product->id,
             'name' => $product->name,
+            'amount' => $amount,
+            'days' => $product->duration_days,
+            'short_description' => $product->short_description,
+            'long_description' => $longDescription,
+            'link' => $product->link,
+            'brochure_link' => $product->brochure_link,
             'slug' => $product->slug,
             'type' => $product->type,
-            'default_amount' => $product->default_amount !== null ? (float) $product->default_amount : null,
+            'default_amount' => $amount,
             'duration_days' => $product->duration_days,
+            'description' => $longDescription,
             'is_retainer' => (bool) $product->is_retainer,
             'pipeline' => $product->pipeline ? [
                 'id' => $product->pipeline->id,
@@ -61,7 +72,6 @@ class ProductsController extends Controller
         ];
 
         if ($detailed) {
-            $payload['description'] = $product->description;
             $payload['retainer_months'] = $product->retainer_months;
             $payload['kpi_notes'] = $product->kpi_notes;
             $payload['pipeline_id'] = $product->pipeline_id;

@@ -17,11 +17,14 @@ class Offering extends Model
         'slug',
         'type',
         'description',
+        'short_description',
         'duration_days',
         'default_amount',
         'is_retainer',
         'retainer_months',
         'kpi_notes',
+        'link',
+        'brochure_link',
     ];
 
     protected function casts(): array

@@ -126,6 +126,49 @@ paths:
       responses:
         '200': { description: Fuentes }
         '401': { description: Sin token }
+  /products:
+    get:
+      summary: Catálogo de productos para n8n
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: type
+          schema: { type: string, example: b2b }
+      responses:
+        '200':
+          description: Lista con el esqueleto comercial
+        '401': { description: Sin token }
+  /products/{id}:
+    get:
+      summary: Producto verificado
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Esqueleto del producto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verified: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      id: { type: integer }
+                      name: { type: string }
+                      amount: { type: number, format: float, nullable: true }
+                      days: { type: integer, nullable: true }
+                      short_description: { type: string, nullable: true }
+                      long_description: { type: string, nullable: true }
+                      link: { type: string, nullable: true }
+                      brochure_link: { type: string, nullable: true }
+        '401': { description: Sin token }
   /whatsapp/messages:
     post:
       summary: Ingesta idempotente de un mensaje entrante de WhatsApp

@@ -158,7 +158,10 @@ class CatalogSeeder extends Seeder
                     'is_retainer' => $offering['is_retainer'],
                     'retainer_months' => $offering['retainer_months'] ?? null,
                     'kpi_notes' => $offering['kpi_notes'],
+                    'short_description' => $offering['kpi_notes'],
                     'description' => $offering['kpi_notes'],
+                    'link' => $offering['link'] ?? null,
+                    'brochure_link' => $offering['brochure_link'] ?? null,
                 ]
             );
         }

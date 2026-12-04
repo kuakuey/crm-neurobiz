@@ -79,12 +79,31 @@ class EventsCalendarsProductsApiTest extends TestCase
 
         $this->getJson('/api/v1/products')
             ->assertOk()
-            ->assertJsonFragment(['id' => $product->id, 'slug' => $product->slug]);
+            ->assertJsonFragment([
+                'id' => $product->id,
+                'slug' => $product->slug,
+                'name' => $product->name,
+                'amount' => $product->default_amount !== null ? (float) $product->default_amount : null,
+                'days' => $product->duration_days,
+            ])
+            ->assertJsonStructure(['data' => [['id', 'name', 'amount', 'days', 'short_description', 'long_description', 'link', 'brochure_link']]]);
 
-        $this->getJson('/api/v1/products/'.$product->id)
+        $productPayload = $this->getJson('/api/v1/products/'.$product->id)
             ->assertOk()
             ->assertJsonPath('verified', true)
-            ->assertJsonPath('data.id', $product->id);
+            ->json('data');
+
+        $this->assertSame($product->id, $productPayload['id']);
+        $this->assertSame($product->name, $productPayload['name']);
+        $this->assertEquals(
+            $product->default_amount !== null ? (float) $product->default_amount : null,
+            $productPayload['amount']
+        );
+        $this->assertSame($product->duration_days, $productPayload['days']);
+        $this->assertSame($product->short_description, $productPayload['short_description']);
+        $this->assertSame($product->description, $productPayload['long_description']);
+        $this->assertSame($product->link, $productPayload['link']);
+        $this->assertSame($product->brochure_link, $productPayload['brochure_link']);
     }
 
     public function test_event_and_calendar_show_hide_foreign_records_for_equipo(): void
