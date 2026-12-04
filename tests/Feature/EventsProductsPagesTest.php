@@ -61,6 +61,26 @@ class EventsProductsPagesTest extends TestCase
             ->test(ProductsIndex::class)
             ->call('edit', $product->id)
             ->assertForbidden();
+
+        Livewire::actingAs($equipo)
+            ->test(ProductsIndex::class)
+            ->call('delete', $product->id)
+            ->assertForbidden();
+    }
+
+    public function test_admin_can_delete_a_product(): void
+    {
+        $this->seedCatalog();
+        $admin = User::factory()->create(['role' => Role::Admin]);
+        $product = Offering::query()->firstOrFail();
+        $productId = $product->id;
+
+        Livewire::actingAs($admin)
+            ->test(ProductsIndex::class)
+            ->call('delete', $productId)
+            ->assertSee('eliminado.');
+
+        $this->assertDatabaseMissing('offerings', ['id' => $productId]);
     }
 
     public function test_admin_edits_product_from_modal_and_saves_api_skeleton(): void

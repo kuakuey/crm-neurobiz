@@ -92,6 +92,21 @@ class Index extends Component
         session()->flash('status', 'Producto actualizado.');
     }
 
+    public function delete(int $id): void
+    {
+        abort_unless(auth()->user()?->canEditAnyCrm(), 403);
+
+        $product = Offering::query()->findOrFail($id);
+        $name = $product->name;
+
+        if ($this->editingId === $product->id) {
+            $this->cancelEdit();
+        }
+
+        $product->delete();
+        session()->flash('status', 'Producto “'.$name.'” eliminado.');
+    }
+
     public function render()
     {
         $products = Offering::query()
