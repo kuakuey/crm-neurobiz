@@ -1,9 +1,11 @@
 <div class="space-y-6">
     @error('tab') <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $message }}</div> @enderror
 
-    <div class="flex gap-2">
+    <x-page-header title="Invitaciones" subtitle="Reuniones a las que te invitaron y las que enviaste." />
+
+    <div class="flex flex-wrap gap-2">
         @foreach (['received' => 'Recibidas', 'sent' => 'Enviadas'] as $key => $label)
-            <button type="button" wire:click="$set('tab', '{{ $key }}')" class="rounded-full px-3 py-1 text-sm {{ $tab === $key ? 'bg-navy text-white' : 'border border-slate-200 bg-white text-slate-600' }}">{{ $label }}</button>
+            <button type="button" wire:click="$set('tab', '{{ $key }}')" class="chip {{ $tab === $key ? 'is-active' : '' }}">{{ $label }}</button>
         @endforeach
     </div>
 

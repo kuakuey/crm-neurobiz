@@ -1,8 +1,5 @@
-<div class="flex h-[calc(100dvh-5.5rem)] xl:h-[calc(100dvh-3rem)] flex-col gap-3">
-    <div class="shrink-0">
-        <h2 class="text-xl font-semibold text-navy">Hey!</h2>
-        <p class="text-sm text-slate-500">Conversaciones internas del equipo.</p>
-    </div>
+<div class="app-fill flex flex-col gap-3">
+    <x-page-header title="Hey!" subtitle="Conversaciones internas del equipo." />
 
     <div class="sinergia-hey-shell flex min-h-0 flex-1 gap-4">
         @include('livewire.sinergia.partials.hey-chat-list')

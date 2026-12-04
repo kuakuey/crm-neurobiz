@@ -3,13 +3,16 @@
     <livewire:agenda.meeting-modal />
     <livewire:agenda.meeting-detail-modal />
 
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex gap-2">
-            @foreach (['upcoming' => 'Próximos', 'past' => 'Pasados', 'cancelled' => 'Cancelados'] as $key => $label)
-                <button type="button" wire:click="$set('filter', '{{ $key }}')" class="rounded-full px-3 py-1 text-sm {{ $filter === $key ? 'bg-navy text-white' : 'border border-slate-200 bg-white text-slate-600' }}">{{ $label }}</button>
-            @endforeach
-        </div>
-        <button type="button" wire:click="$dispatchTo('agenda.meeting-modal', 'open-meeting')" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white">Nuevo evento</button>
+    <x-page-header title="Eventos" subtitle="Todo lo que tienes agendado, por estado.">
+        <x-slot:actions>
+            <button type="button" wire:click="$dispatchTo('agenda.meeting-modal', 'open-meeting')" class="btn btn-primary">Nuevo evento</button>
+        </x-slot:actions>
+    </x-page-header>
+
+    <div class="flex flex-wrap gap-2">
+        @foreach (['upcoming' => 'Próximos', 'past' => 'Pasados', 'cancelled' => 'Cancelados'] as $key => $label)
+            <button type="button" wire:click="$set('filter', '{{ $key }}')" class="chip {{ $filter === $key ? 'is-active' : '' }}">{{ $label }}</button>
+        @endforeach
     </div>
 
     @include('livewire.agenda.partials.calendar-filter')

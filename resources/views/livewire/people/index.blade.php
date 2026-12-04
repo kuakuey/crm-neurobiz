@@ -19,42 +19,26 @@
 
     <livewire:people.person-modal wire:key="person-modal" />
 
-    <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-            <h1 class="text-2xl font-semibold text-navy">Contactos</h1>
-            <p class="mt-1 text-sm text-slate-500">Elige un contacto para ver su ficha e historial.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
+    <x-page-header title="Contactos" subtitle="Elige un contacto para ver su ficha e historial.">
+        <x-slot:actions>
             <input
                 type="search"
                 wire:model.live.debounce.300ms="q"
                 placeholder="Buscar…"
-                class="w-44 rounded-lg border-slate-300 text-sm sm:w-56"
+                class="min-w-[10rem] flex-1 sm:w-56 sm:flex-none"
             >
-            <button type="button" wire:click="$dispatchTo('people.person-modal', 'open-person')" class="rounded-lg bg-navy px-3 py-2 text-sm font-medium text-white">
+            <button type="button" wire:click="$dispatchTo('people.person-modal', 'open-person')" class="btn btn-primary">
                 Nueva persona
             </button>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-header>
 
-    <div class="flex flex-wrap gap-2 text-sm">
-        <button type="button" wire:click="$set('filtro', '')"
-                class="rounded-full px-3 py-1.5 {{ $filtro === '' ? 'bg-navy text-white' : 'border border-slate-200 bg-white text-slate-700' }}">
-            Todos
-        </button>
-        <button type="button" wire:click="$set('filtro', 'clientes')"
-                class="rounded-full px-3 py-1.5 {{ $filtro === 'clientes' ? 'bg-navy text-white' : 'border border-slate-200 bg-white text-slate-700' }}">
-            Clientes
-        </button>
-        <button type="button" wire:click="$set('filtro', 'seguimiento')"
-                class="rounded-full px-3 py-1.5 {{ $filtro === 'seguimiento' ? 'bg-navy text-white' : 'border border-slate-200 bg-white text-slate-700' }}">
-            En seguimiento
-        </button>
+    <div class="flex flex-wrap gap-2">
+        <button type="button" wire:click="$set('filtro', '')" class="chip {{ $filtro === '' ? 'is-active' : '' }}">Todos</button>
+        <button type="button" wire:click="$set('filtro', 'clientes')" class="chip {{ $filtro === 'clientes' ? 'is-active' : '' }}">Clientes</button>
+        <button type="button" wire:click="$set('filtro', 'seguimiento')" class="chip {{ $filtro === 'seguimiento' ? 'is-active' : '' }}">En seguimiento</button>
         @if ($canViewUnassigned)
-            <button type="button" wire:click="$set('filtro', 'sin-asignar')"
-                    class="rounded-full px-3 py-1.5 {{ $filtro === 'sin-asignar' ? 'bg-navy text-white' : 'border border-slate-200 bg-white text-slate-700' }}">
-                Leads sin asignar
-            </button>
+            <button type="button" wire:click="$set('filtro', 'sin-asignar')" class="chip {{ $filtro === 'sin-asignar' ? 'is-active' : '' }}">Leads sin asignar</button>
         @endif
     </div>
 

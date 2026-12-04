@@ -86,10 +86,7 @@
         },
     }"
 >
-    <div>
-        <h2 class="text-xl font-semibold text-navy">Notificaciones</h2>
-        <p class="mt-1 text-sm text-slate-500">Avisos del navegador en tu computadora, aunque la pestaña esté en segundo plano.</p>
-    </div>
+    <x-page-header title="Notificaciones" subtitle="Avisos del navegador en tu computadora, aunque la pestaña esté en segundo plano." />
 
     <section class="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-3">

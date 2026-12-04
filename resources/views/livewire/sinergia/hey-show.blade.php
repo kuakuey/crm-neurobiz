@@ -1,8 +1,5 @@
-<div class="flex h-[calc(100dvh-5.5rem)] xl:h-[calc(100dvh-3rem)] flex-col gap-3" wire:poll.1s.visible="refreshChat">
-    <div class="hidden shrink-0 md:block">
-        <h2 class="text-xl font-semibold text-navy">Hey!</h2>
-        <p class="text-sm text-slate-500">Conversaciones internas del equipo.</p>
-    </div>
+<div class="app-fill flex flex-col gap-3" wire:poll.1s.visible="refreshChat">
+    <x-page-header title="Hey!" subtitle="Conversaciones internas del equipo." class="hidden md:flex" />
 
     <div class="sinergia-hey-shell flex min-h-0 flex-1 gap-4">
         @include('livewire.sinergia.partials.hey-chat-list', ['listExtraClass' => 'hidden md:flex'])
@@ -192,7 +189,7 @@
                                 wire:model="body"
                                 rows="1"
                                 class="max-h-28 min-h-[2.5rem] flex-1 resize-none rounded-2xl border-slate-300 px-3 py-2 text-sm"
-                                placeholder="Escribe un mensaje o adjunta un archivo…"
+                                placeholder="Escribe un mensaje…"
                                 @keydown.enter.prevent="if (!$event.shiftKey) $wire.sendMessage()"
                             ></textarea>
                             <button type="submit" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-600 text-white hover:bg-teal-700" aria-label="Enviar">
@@ -213,7 +210,7 @@
     @if ($viewingImage)
         @teleport('body')
         <div
-            class="fixed inset-0 z-[110] flex h-dvh min-h-full items-center justify-center bg-slate-500/90 p-4"
+            class="lightbox"
             wire:keydown.escape.window="closeImage"
             wire:click="closeImage"
             role="dialog"
@@ -240,42 +237,32 @@
 
     @if ($showTaskSettings && $task)
         @teleport('body')
-        <div class="fixed inset-0 z-[100] flex h-dvh min-h-full items-center justify-center overflow-y-auto p-4" wire:keydown.escape.window="closeTaskSettings">
-            <button type="button" class="fixed inset-0 bg-slate-900/50" wire:click="closeTaskSettings" aria-label="Cerrar"></button>
-            <div class="relative z-10 my-auto flex max-h-[min(90dvh,100%)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-xl" role="dialog" aria-modal="true" aria-labelledby="hey-task-settings-title">
-                <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-6 py-4">
-                    <h2 id="hey-task-settings-title" class="text-lg font-semibold text-navy">Configuración de la tarea</h2>
-                    <button type="button" wire:click="closeTaskSettings" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Cerrar">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
-                    </button>
+            <x-modal title="Configuración de la tarea" close="closeTaskSettings" form="saveTaskSettings">
+                <div>
+                    <label class="field-label mb-1">Vencimiento</label>
+                    <input type="date" wire:model="dueAt" class="w-full">
+                    <p class="field-hint">Opcional. Si lo dejas vacío, la tarea no tiene límite.</p>
+                    @error('dueAt') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
-                <div class="space-y-4 overflow-y-auto px-6 py-4">
-                    <div>
-                        <label class="mb-1 block text-xs font-medium text-slate-500">Vencimiento</label>
-                        <input type="date" wire:model="dueAt" class="w-full rounded-lg border-slate-300 text-sm">
-                        <p class="mt-1 text-xs text-slate-400">Opcional. Si lo dejas vacío, la tarea no tiene límite.</p>
-                        @error('dueAt') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                <div>
+                    <label class="field-label mb-1">Asignados</label>
+                    <div class="max-h-56 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200 p-2">
+                        @foreach ($users as $user)
+                            <label class="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-slate-50">
+                                <input type="checkbox" wire:model="assigneeIds" value="{{ $user->id }}">
+                                <span class="truncate {{ in_array($user->id, $assigneeIds, false) ? 'font-medium text-slate-800' : 'text-slate-500' }}">{{ $user->name }}</span>
+                            </label>
+                        @endforeach
                     </div>
-                    <div>
-                        <label class="mb-1 block text-xs font-medium text-slate-500">Asignados</label>
-                        <div class="max-h-56 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200 p-2">
-                            @foreach ($users as $user)
-                                <label class="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-slate-50">
-                                    <input type="checkbox" wire:model="assigneeIds" value="{{ $user->id }}" class="rounded border-slate-300 text-teal-600">
-                                    <span class="truncate {{ in_array($user->id, $assigneeIds, false) ? 'font-medium text-slate-800' : 'text-slate-500' }}">{{ $user->name }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                        @error('assigneeIds') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                        @error('assigneeIds.*') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
+                    @error('assigneeIds') <p class="field-error">{{ $message }}</p> @enderror
+                    @error('assigneeIds.*') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
-                <div class="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
-                    <button type="button" wire:click="closeTaskSettings" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">Cancelar</button>
-                    <button type="button" wire:click="saveTaskSettings" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Guardar</button>
-                </div>
-            </div>
-        </div>
+
+                <x-slot:footer>
+                    <button type="button" wire:click="closeTaskSettings" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </x-slot:footer>
+            </x-modal>
         @endteleport
     @endif
 </div>

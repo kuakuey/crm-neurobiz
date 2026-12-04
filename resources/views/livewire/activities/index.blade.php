@@ -1,7 +1,9 @@
-<div class="space-y-4" wire:poll.60s.visible>
-    <div class="flex gap-2">
+<div class="space-y-6" wire:poll.60s.visible>
+    <x-page-header title="Actividades" subtitle="Seguimientos y pendientes del CRM." />
+
+    <div class="flex flex-wrap gap-2">
         @foreach (['pending'=>'Pendientes','today'=>'Hoy','overdue'=>'Vencidas','done'=>'Hechas'] as $key => $label)
-            <button wire:click="$set('filter', '{{ $key }}')" class="rounded-full px-3 py-1 text-sm {{ $filter === $key ? 'bg-navy text-white' : 'bg-white text-slate-600 border' }}">{{ $label }}</button>
+            <button type="button" wire:click="$set('filter', '{{ $key }}')" class="chip {{ $filter === $key ? 'is-active' : '' }}">{{ $label }}</button>
         @endforeach
     </div>
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

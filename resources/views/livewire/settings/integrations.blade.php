@@ -1,7 +1,9 @@
 <div class="space-y-6">
-    <div class="flex gap-2">
+    <x-page-header title="Integraciones" subtitle="Chatwoot, n8n y registros de eventos." />
+
+    <div class="flex flex-wrap gap-2">
         @foreach (['chatwoot'=>'Chatwoot','n8n'=>'n8n','logs'=>'Logs'] as $key => $label)
-            <button wire:click="$set('tab', '{{ $key }}')" class="rounded-full px-3 py-1 text-sm {{ $tab === $key ? 'bg-navy text-white' : 'border bg-white' }}">{{ $label }}</button>
+            <button type="button" wire:click="$set('tab', '{{ $key }}')" class="chip {{ $tab === $key ? 'is-active' : '' }}">{{ $label }}</button>
         @endforeach
     </div>
 

@@ -1,13 +1,11 @@
-<div class="space-y-3" @if (request()->boolean('nuevo')) wire:init="$dispatch('open-calendar')" @endif>
+<div class="space-y-6" @if (request()->boolean('nuevo')) wire:init="$dispatch('open-calendar')" @endif>
     <livewire:agenda.calendar-modal />
 
-    <div class="flex items-center justify-between">
-        <div>
-            <h2 class="font-semibold text-navy">Calendarios</h2>
-            <p class="text-sm text-slate-500">Administración de calendarios: ver, gestionar y eliminar.</p>
-        </div>
-        <button type="button" wire:click="createNew" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white">Nuevo calendario</button>
-    </div>
+    <x-page-header title="Calendarios" subtitle="Administración de calendarios: ver, gestionar y eliminar.">
+        <x-slot:actions>
+            <button type="button" wire:click="createNew" class="btn btn-primary">Nuevo calendario</button>
+        </x-slot:actions>
+    </x-page-header>
 
     <div class="grid gap-3 sm:grid-cols-2">
         @forelse ($calendars as $calendar)
@@ -38,7 +36,7 @@
         @empty
             <div class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center sm:col-span-2">
                 <p class="text-sm text-slate-600">Crea un calendario y elige el nombre que quieras.</p>
-                <button type="button" wire:click="createNew" class="mt-3 rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white">Nuevo calendario</button>
+                <button type="button" wire:click="createNew" class="btn btn-primary mt-3">Nuevo calendario</button>
             </div>
         @endforelse
     </div>

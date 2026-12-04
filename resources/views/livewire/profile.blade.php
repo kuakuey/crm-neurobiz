@@ -1,8 +1,5 @@
 <div class="mx-auto max-w-2xl space-y-6">
-    <div>
-        <h1 class="text-lg font-semibold text-navy">Mi perfil</h1>
-        <p class="mt-1 text-sm text-slate-500">Actualiza tus datos de acceso. El rol solo lo cambia un administrador.</p>
-    </div>
+    <x-page-header title="Mi perfil" subtitle="Actualiza tus datos de acceso. El rol solo lo cambia un administrador." />
 
     <section class="rounded-2xl border border-white/70 bg-white p-5 shadow-sm sm:p-6">
         <div class="mb-5 flex items-center gap-4">

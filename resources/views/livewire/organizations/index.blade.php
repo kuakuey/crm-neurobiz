@@ -1,8 +1,10 @@
-<div class="space-y-4">
-    <div class="flex items-center justify-between">
-        <input type="search" wire:model.live.debounce.300ms="q" placeholder="Buscar empresa" class="w-full max-w-md rounded-lg border-slate-300 text-sm">
-        <a href="{{ route('organizations.create') }}" wire:navigate class="rounded-lg bg-navy px-3 py-2 text-sm text-white">Nueva empresa</a>
-    </div>
+<div class="space-y-6">
+    <x-page-header title="Empresas" subtitle="Organizaciones y las personas asociadas a ellas.">
+        <x-slot:actions>
+            <input type="search" wire:model.live.debounce.300ms="q" placeholder="Buscar empresa" class="min-w-[10rem] flex-1 sm:w-64 sm:flex-none">
+            <a href="{{ route('organizations.create') }}" wire:navigate class="btn btn-primary">Nueva empresa</a>
+        </x-slot:actions>
+    </x-page-header>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @forelse ($organizations as $organization)
             <a href="{{ route('organizations.show', $organization) }}" wire:navigate class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-teal-300">

@@ -1,108 +1,81 @@
 <div class="space-y-6">
-    <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-            <a href="{{ route('sinergia.tasks') }}" wire:navigate class="text-sm text-teal-700 hover:underline">← Tareas</a>
-            <h2 class="mt-1 text-xl font-semibold text-navy">{{ $project->name }}</h2>
-            @if ($project->description)
-                <p class="text-sm text-slate-500">{{ $project->description }}</p>
-            @endif
-            @if ($project->isClosed())
-                <p class="mt-1 text-xs font-medium text-rose-600">Proyecto cerrado</p>
-            @endif
-        </div>
-        <div class="flex flex-wrap gap-2">
+    <x-page-header :title="$project->name" :subtitle="$project->description" :back="route('sinergia.tasks')" back-label="← Tareas">
+        @if ($project->isClosed())
+            <p class="mt-1 text-xs font-medium text-rose-600">Proyecto cerrado</p>
+        @endif
+        <x-slot:actions>
             @if ($conversation && ! $conversation->isClosed())
-                <a href="{{ route('sinergia.hey.show', $conversation) }}" wire:navigate class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Abrir Hey!</a>
+                <a href="{{ route('sinergia.hey.show', $conversation) }}" wire:navigate class="btn btn-primary">Abrir Hey!</a>
             @elseif (! $project->isClosed())
-                <button type="button" wire:click="openHey" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Abrir Hey!</button>
+                <button type="button" wire:click="openHey" class="btn btn-primary">Abrir Hey!</button>
             @endif
             @if ($canManage && ! $project->isClosed())
-                <button type="button" wire:click="openProjectForm" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">Editar</button>
+                <button type="button" wire:click="openProjectForm" class="btn btn-secondary">Editar</button>
             @endif
             @if ($canCreateTasks && ! $project->isClosed())
-                <button type="button" wire:click="openTaskForm" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">Nueva tarea</button>
+                <button type="button" wire:click="openTaskForm" class="btn btn-secondary">Nueva tarea</button>
             @endif
             @if ($canManage && ! $project->isClosed())
-                <button type="button" wire:click="closeProject" wire:confirm="¿Cerrar este proyecto? También se cerrará su Hey!" class="rounded-lg border border-rose-200 px-3 py-2 text-sm text-rose-700">Cerrar proyecto</button>
+                <button type="button" wire:click="closeProject" wire:confirm="¿Cerrar este proyecto? También se cerrará su Hey!" class="btn btn-danger">Cerrar proyecto</button>
             @endif
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-header>
 
     @if ($showProjectForm)
         @teleport('body')
-        <div class="fixed inset-0 z-[100] flex h-dvh min-h-full items-center justify-center overflow-y-auto p-4" wire:keydown.escape.window="closeProjectForm">
-            <button type="button" class="fixed inset-0 bg-slate-900/50" wire:click="closeProjectForm" aria-label="Cerrar"></button>
-            <div class="relative z-10 my-auto flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-xl" role="dialog" aria-modal="true" aria-labelledby="project-edit-modal-title">
-                <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-6 py-4">
-                    <h2 id="project-edit-modal-title" class="text-lg font-semibold text-navy">Editar proyecto</h2>
-                    <button type="button" wire:click="closeProjectForm" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Cerrar">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
-                    </button>
+            <x-modal title="Editar proyecto" close="closeProjectForm" form="saveProject">
+                <div>
+                    <label class="field-label mb-1">Nombre</label>
+                    <input type="text" wire:model="projectName" class="w-full" placeholder="Ej. Banners Web" autofocus>
+                    @error('projectName') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
-                <div class="space-y-4 px-6 py-4">
-                    <div>
-                        <label class="mb-1 block text-xs font-medium text-slate-500">Nombre</label>
-                        <input type="text" wire:model="projectName" class="w-full rounded-lg border-slate-300 text-sm" placeholder="Ej. Banners Web" autofocus>
-                        @error('projectName') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="mb-1 block text-xs font-medium text-slate-500">Descripción</label>
-                        <textarea wire:model="projectDescription" rows="3" class="w-full rounded-lg border-slate-300 text-sm" placeholder="Opcional"></textarea>
-                    </div>
+                <div>
+                    <label class="field-label mb-1">Descripción</label>
+                    <textarea wire:model="projectDescription" rows="3" class="w-full" placeholder="Opcional"></textarea>
                 </div>
-                <div class="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
-                    <button type="button" wire:click="closeProjectForm" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">Cancelar</button>
-                    <button type="button" wire:click="saveProject" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Guardar cambios</button>
-                </div>
-            </div>
-        </div>
+
+                <x-slot:footer>
+                    <button type="button" wire:click="closeProjectForm" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                </x-slot:footer>
+            </x-modal>
         @endteleport
     @endif
 
     @if ($showTaskForm)
         @teleport('body')
-        <div class="fixed inset-0 z-[100] flex h-dvh min-h-full items-center justify-center overflow-y-auto p-4" wire:keydown.escape.window="closeTaskForm">
-            <button type="button" class="fixed inset-0 bg-slate-900/50" wire:click="closeTaskForm" aria-label="Cerrar"></button>
-            <div class="relative z-10 my-auto flex max-h-[min(90dvh,100%)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-xl" role="dialog" aria-modal="true" aria-labelledby="project-task-modal-title">
-                <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-6 py-4">
-                    <h2 id="project-task-modal-title" class="text-lg font-semibold text-navy">{{ $editingTaskId ? 'Editar tarea' : 'Nueva tarea' }}</h2>
-                    <button type="button" wire:click="closeTaskForm" class="text-sm text-slate-500">Cerrar</button>
+            <x-modal :title="$editingTaskId ? 'Editar tarea' : 'Nueva tarea'" close="closeTaskForm" form="saveTask">
+                <div>
+                    <label class="field-label mb-1">Título</label>
+                    <input type="text" wire:model="taskTitle" class="w-full" placeholder="Título de la tarea">
+                    @error('taskTitle') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
-                <div class="space-y-4 overflow-y-auto px-6 py-4">
-                    <div>
-                        <label class="mb-1 block text-xs font-medium text-slate-500">Título</label>
-                        <input type="text" wire:model="taskTitle" class="w-full rounded-lg border-slate-300 text-sm" placeholder="Título de la tarea">
-                        @error('taskTitle') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="mb-1 block text-xs font-medium text-slate-500">Descripción</label>
-                        <textarea wire:model="taskDescription" rows="2" class="w-full rounded-lg border-slate-300 text-sm"></textarea>
-                    </div>
-                    <div>
-                        <label class="mb-1 block text-xs font-medium text-slate-500">Vencimiento</label>
-                        <input type="date" wire:model="taskDue" class="w-full rounded-lg border-slate-300 text-sm">
-                        <p class="mt-1 text-xs text-slate-400">Opcional. Si lo dejas vacío, la tarea no tiene límite.</p>
-                    </div>
-                    <div>
-                        <label class="mb-1 block text-xs font-medium text-slate-500">Asignados</label>
-                        <div class="flex flex-wrap gap-2">
-                            @foreach ($users as $user)
-                                <label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1 text-sm">
-                                    <input type="checkbox" wire:model="taskAssigneeIds" value="{{ $user->id }}" class="rounded border-slate-300 text-teal-600">
-                                    {{ $user->name }}
-                                </label>
-                            @endforeach
-                        </div>
+                <div>
+                    <label class="field-label mb-1">Descripción</label>
+                    <textarea wire:model="taskDescription" rows="2" class="w-full"></textarea>
+                </div>
+                <div>
+                    <label class="field-label mb-1">Vencimiento</label>
+                    <input type="date" wire:model="taskDue" class="w-full">
+                    <p class="field-hint">Opcional. Si lo dejas vacío, la tarea no tiene límite.</p>
+                </div>
+                <div>
+                    <label class="field-label mb-1">Asignados</label>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach ($users as $user)
+                            <label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm">
+                                <input type="checkbox" wire:model="taskAssigneeIds" value="{{ $user->id }}">
+                                {{ $user->name }}
+                            </label>
+                        @endforeach
                     </div>
                 </div>
-                <div class="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
-                    <button type="button" wire:click="closeTaskForm" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">Cancelar</button>
-                    <button type="button" wire:click="saveTask" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">
-                        {{ $editingTaskId ? 'Guardar cambios' : 'Crear tarea' }}
-                    </button>
-                </div>
-            </div>
-        </div>
+
+                <x-slot:footer>
+                    <button type="button" wire:click="closeTaskForm" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">{{ $editingTaskId ? 'Guardar cambios' : 'Crear tarea' }}</button>
+                </x-slot:footer>
+            </x-modal>
         @endteleport
     @endif
 

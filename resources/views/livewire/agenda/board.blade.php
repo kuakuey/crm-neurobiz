@@ -1,27 +1,23 @@
-<div class="flex h-[calc(100dvh-5.5rem)] xl:h-[calc(100dvh-3rem)] flex-col gap-3" wire:poll.60s.visible>
+<div class="app-fill-md flex flex-col gap-3" wire:poll.60s.visible>
     <livewire:agenda.meeting-modal />
     <livewire:agenda.meeting-detail-modal />
     <livewire:agenda.calendar-modal />
 
-    <div class="flex shrink-0 flex-wrap items-end justify-between gap-3">
-        <div>
-            <h2 class="text-xl font-semibold text-navy">Agenda</h2>
-            <p class="text-sm text-slate-500">Puedes ver todos los calendarios; solo editas los que creaste. Horarios en {{ $timezone }}.</p>
-        </div>
-        <div class="flex gap-2">
+    <x-page-header title="Agenda" :subtitle="'Puedes ver todos los calendarios; solo editas los que creaste. Horarios en '.$timezone.'.'">
+        <x-slot:actions>
             @if ($canCreate)
-                <button type="button" wire:click="$dispatchTo('agenda.meeting-modal', 'open-meeting', { date: '{{ $selectedDate }}' })" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">Nueva reunión</button>
-                <a href="{{ route('agenda.links') }}" wire:navigate class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Compartir enlace</a>
+                <button type="button" wire:click="$dispatchTo('agenda.meeting-modal', 'open-meeting', { date: '{{ $selectedDate }}' })" class="btn btn-secondary">Nueva reunión</button>
+                <a href="{{ route('agenda.links') }}" wire:navigate class="btn btn-primary">Compartir enlace</a>
             @else
-                <button type="button" wire:click="$dispatch('open-calendar')" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Nuevo calendario</button>
+                <button type="button" wire:click="$dispatch('open-calendar')" class="btn btn-primary">Nuevo calendario</button>
             @endif
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-header>
 
     @if (! $hasCalendars)
         <div class="shrink-0 rounded-xl border border-dashed border-slate-300 bg-white px-4 py-6 text-center">
             <p class="text-sm text-slate-600">Todavía no hay calendarios. Crea el primero con el nombre que quieras.</p>
-            <button type="button" wire:click="$dispatch('open-calendar')" class="mt-3 inline-flex rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Nuevo calendario</button>
+            <button type="button" wire:click="$dispatch('open-calendar')" class="btn btn-primary mt-3">Nuevo calendario</button>
         </div>
     @else
         <div class="shrink-0">

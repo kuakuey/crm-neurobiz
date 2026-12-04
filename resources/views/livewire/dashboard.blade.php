@@ -1,10 +1,5 @@
-<div class="flex h-[calc(100dvh-5.5rem)] xl:h-[calc(100dvh-3rem)] flex-col gap-3" wire:poll.60s.visible>
-    <div class="flex shrink-0 flex-wrap items-end justify-between gap-3">
-        <div>
-            <h2 class="text-xl font-semibold text-navy">Inicio</h2>
-            <p class="text-sm capitalize text-slate-500">{{ $todayLabel }}</p>
-        </div>
-    </div>
+<div class="app-fill-md flex flex-col gap-3" wire:poll.60s.visible>
+    <x-page-header title="Inicio" :subtitle="$todayLabel" subtitle-class="capitalize" />
 
     <div class="grid shrink-0 gap-3 sm:grid-cols-3">
         <a href="{{ route('sinergia.tasks') }}" wire:navigate class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-teal-200">
@@ -143,120 +138,99 @@
         </aside>
     </div>
 
-    @if ($previewTask || $previewMeeting)
+    @if ($previewTask)
         @teleport('body')
-        <div class="fixed inset-0 z-[100] flex h-dvh min-h-full items-center justify-center overflow-y-auto p-4" wire:keydown.escape.window="closePreview">
-            <button type="button" class="fixed inset-0 bg-slate-900/50" wire:click="closePreview" aria-label="Cerrar"></button>
-            <div class="relative z-10 my-auto w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-xl" role="dialog" aria-modal="true" aria-labelledby="dashboard-preview-title">
-                @if ($previewTask)
-                    @php
-                        $statusTone = match ($previewTask->status->value) {
-                            'en_progreso' => 'bg-sky-50 text-sky-700',
-                            'hecha' => 'bg-emerald-50 text-emerald-700',
-                            default => 'bg-slate-100 text-slate-600',
-                        };
-                    @endphp
-                    <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
-                        <div class="min-w-0">
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Tarea</p>
-                            <h2 id="dashboard-preview-title" class="mt-0.5 truncate text-lg font-semibold text-navy">{{ $previewTask->title }}</h2>
-                        </div>
-                        <button type="button" wire:click="closePreview" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Cerrar">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
-                        </button>
-                    </div>
-                    <div class="space-y-3 px-5 py-4 text-sm">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium {{ $statusTone }}">{{ $previewTask->status->label() }}</span>
-                            @if ($previewTask->due_at)
-                                <span class="text-xs text-slate-500">Vence {{ $previewTask->due_at->format('d/m/Y H:i') }}</span>
-                            @endif
-                        </div>
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Proyecto</p>
-                            <p class="mt-0.5 text-slate-800">{{ $previewTask->project?->name ?? 'Sin proyecto' }}</p>
-                        </div>
-                        @if (filled($previewTask->description))
-                            <div>
-                                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Descripción</p>
-                                <p class="mt-0.5 whitespace-pre-wrap text-slate-700">{{ $previewTask->description }}</p>
-                            </div>
-                        @endif
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Asignados</p>
-                            <p class="mt-0.5 text-slate-700">
-                                {{ $previewTask->assignees->isNotEmpty() ? $previewTask->assignees->pluck('name')->join(', ') : 'Sin asignar' }}
-                            </p>
-                        </div>
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Creada por</p>
-                            <p class="mt-0.5 text-slate-700">{{ $previewTask->creator?->name ?? '—' }}</p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-3">
-                        <button type="button" wire:click="closePreview" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">Cerrar</button>
-                        <a href="{{ route('sinergia.tasks.show', $previewTask) }}" wire:navigate class="rounded-lg bg-navy px-3 py-2 text-sm font-medium text-white hover:bg-navy-700">Abrir tarea</a>
-                    </div>
-                @elseif ($previewMeeting)
-                    <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
-                        <div class="min-w-0">
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Evento</p>
-                            <h2 id="dashboard-preview-title" class="mt-0.5 truncate text-lg font-semibold text-navy">{{ $previewMeeting->title }}</h2>
-                        </div>
-                        <button type="button" wire:click="closePreview" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Cerrar">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
-                        </button>
-                    </div>
-                    <div class="space-y-3 px-5 py-4 text-sm">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="inline-flex rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800">{{ $previewMeeting->status->label() }}</span>
-                            <span class="text-xs text-slate-500">{{ $previewMeeting->whenLabel() }}</span>
-                        </div>
-                        @if ($previewMeeting->calendar)
-                            <div>
-                                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Calendario</p>
-                                <p class="mt-0.5 inline-flex items-center gap-2 text-slate-800">
-                                    <span class="h-2 w-2 rounded-full" style="background: {{ $previewMeeting->calendar->swatch() }}"></span>
-                                    {{ $previewMeeting->calendar->name }}
-                                </p>
-                            </div>
-                        @endif
-                        @if (filled($previewMeeting->location))
-                            <div>
-                                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Lugar</p>
-                                <p class="mt-0.5 text-slate-700">{{ $previewMeeting->location }}</p>
-                            </div>
-                        @endif
-                        @if (filled($previewMeeting->description))
-                            <div>
-                                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Descripción</p>
-                                <p class="mt-0.5 whitespace-pre-wrap text-slate-700">{{ $previewMeeting->description }}</p>
-                            </div>
-                        @endif
-                        @if ($previewMeeting->person)
-                            <div>
-                                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Contacto</p>
-                                <p class="mt-0.5 text-slate-700">{{ $previewMeeting->person->name }}</p>
-                            </div>
-                        @endif
-                        <div>
-                            <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Invitados</p>
-                            <p class="mt-0.5 text-slate-700">
-                                @if ($previewMeeting->guests->isNotEmpty())
-                                    {{ $previewMeeting->guests->map(fn ($g) => $g->name ?: $g->email)->filter()->join(', ') }}
-                                @else
-                                    Sin invitados
-                                @endif
-                            </p>
-                        </div>
-                    </div>
-                    <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-3">
-                        <button type="button" wire:click="closePreview" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">Cerrar</button>
-                        <a href="{{ route('agenda.meetings.show', $previewMeeting) }}" wire:navigate class="rounded-lg bg-navy px-3 py-2 text-sm font-medium text-white hover:bg-navy-700">Abrir evento</a>
+            @php
+                $statusTone = match ($previewTask->status->value) {
+                    'en_progreso' => 'bg-sky-50 text-sky-700',
+                    'hecha' => 'bg-emerald-50 text-emerald-700',
+                    default => 'bg-slate-100 text-slate-600',
+                };
+            @endphp
+            <x-modal kicker="Tarea" :title="$previewTask->title" close="closePreview" size="md" body-class="space-y-3 text-sm">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium {{ $statusTone }}">{{ $previewTask->status->label() }}</span>
+                    @if ($previewTask->due_at)
+                        <span class="text-xs text-slate-500">Vence {{ $previewTask->due_at->format('d/m/Y H:i') }}</span>
+                    @endif
+                </div>
+                <div>
+                    <p class="field-label uppercase tracking-wide">Proyecto</p>
+                    <p class="mt-0.5 text-slate-800">{{ $previewTask->project?->name ?? 'Sin proyecto' }}</p>
+                </div>
+                @if (filled($previewTask->description))
+                    <div>
+                        <p class="field-label uppercase tracking-wide">Descripción</p>
+                        <p class="mt-0.5 whitespace-pre-wrap text-slate-700">{{ $previewTask->description }}</p>
                     </div>
                 @endif
-            </div>
-        </div>
+                <div>
+                    <p class="field-label uppercase tracking-wide">Asignados</p>
+                    <p class="mt-0.5 text-slate-700">
+                        {{ $previewTask->assignees->isNotEmpty() ? $previewTask->assignees->pluck('name')->join(', ') : 'Sin asignar' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="field-label uppercase tracking-wide">Creada por</p>
+                    <p class="mt-0.5 text-slate-700">{{ $previewTask->creator?->name ?? '—' }}</p>
+                </div>
+
+                <x-slot:footer>
+                    <button type="button" wire:click="closePreview" class="btn btn-secondary">Cerrar</button>
+                    <a href="{{ route('sinergia.tasks.show', $previewTask) }}" wire:navigate class="btn btn-primary">Abrir tarea</a>
+                </x-slot:footer>
+            </x-modal>
+        @endteleport
+    @elseif ($previewMeeting)
+        @teleport('body')
+            <x-modal kicker="Evento" :title="$previewMeeting->title" close="closePreview" size="md" body-class="space-y-3 text-sm">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-medium text-teal-800">{{ $previewMeeting->status->label() }}</span>
+                    <span class="text-xs text-slate-500">{{ $previewMeeting->whenLabel() }}</span>
+                </div>
+                @if ($previewMeeting->calendar)
+                    <div>
+                        <p class="field-label uppercase tracking-wide">Calendario</p>
+                        <p class="mt-0.5 inline-flex items-center gap-2 text-slate-800">
+                            <span class="h-2 w-2 rounded-full" style="background: {{ $previewMeeting->calendar->swatch() }}"></span>
+                            {{ $previewMeeting->calendar->name }}
+                        </p>
+                    </div>
+                @endif
+                @if (filled($previewMeeting->location))
+                    <div>
+                        <p class="field-label uppercase tracking-wide">Lugar</p>
+                        <p class="mt-0.5 break-words text-slate-700">{{ $previewMeeting->location }}</p>
+                    </div>
+                @endif
+                @if (filled($previewMeeting->description))
+                    <div>
+                        <p class="field-label uppercase tracking-wide">Descripción</p>
+                        <p class="mt-0.5 whitespace-pre-wrap text-slate-700">{{ $previewMeeting->description }}</p>
+                    </div>
+                @endif
+                @if ($previewMeeting->person)
+                    <div>
+                        <p class="field-label uppercase tracking-wide">Contacto</p>
+                        <p class="mt-0.5 text-slate-700">{{ $previewMeeting->person->name }}</p>
+                    </div>
+                @endif
+                <div>
+                    <p class="field-label uppercase tracking-wide">Invitados</p>
+                    <p class="mt-0.5 text-slate-700">
+                        @if ($previewMeeting->guests->isNotEmpty())
+                            {{ $previewMeeting->guests->map(fn ($g) => $g->name ?: $g->email)->filter()->join(', ') }}
+                        @else
+                            Sin invitados
+                        @endif
+                    </p>
+                </div>
+
+                <x-slot:footer>
+                    <button type="button" wire:click="closePreview" class="btn btn-secondary">Cerrar</button>
+                    <a href="{{ route('agenda.meetings.show', $previewMeeting) }}" wire:navigate class="btn btn-primary">Abrir evento</a>
+                </x-slot:footer>
+            </x-modal>
         @endteleport
     @endif
 </div>

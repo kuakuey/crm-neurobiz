@@ -1,11 +1,10 @@
 <div class="space-y-6">
-    <div>
-        <h1 class="text-lg font-semibold text-navy">Probar APIs</h1>
-        <p class="mt-1 text-sm text-slate-500">
+    <x-page-header title="Probar APIs">
+        <p class="page-subtitle">
             Playground admin para verificar eventos, calendarios y productos. Base:
-            <code class="rounded bg-slate-100 px-1 text-xs">{{ $apiBase }}</code>
+            <code class="break-all rounded bg-slate-100 px-1 text-xs">{{ $apiBase }}</code>
         </p>
-    </div>
+    </x-page-header>
 
     @if (session('status'))
         <div class="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">{{ session('status') }}</div>
