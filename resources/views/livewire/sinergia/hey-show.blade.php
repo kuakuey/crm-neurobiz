@@ -253,6 +253,7 @@
                     <div>
                         <label class="mb-1 block text-xs font-medium text-slate-500">Vencimiento</label>
                         <input type="date" wire:model="dueAt" class="w-full rounded-lg border-slate-300 text-sm">
+                        <p class="mt-1 text-xs text-slate-400">Opcional. Si lo dejas vacío, la tarea no tiene límite.</p>
                         @error('dueAt') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
                     <div>

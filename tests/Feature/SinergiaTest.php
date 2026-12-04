@@ -51,7 +51,7 @@ class SinergiaTest extends TestCase
             ->assertSet('showProjectForm', true)
             ->set('projectName', 'Banners Web')
             ->set('projectDescription', 'Assets del sitio')
-            ->call('createProject')
+            ->call('saveProject')
             ->assertSet('showProjectForm', false);
 
         $project = Project::query()->first();
@@ -67,7 +67,7 @@ class SinergiaTest extends TestCase
             ->assertSet('showTaskForm', true)
             ->set('taskTitle', 'Banner para el inicio')
             ->set('taskAssigneeIds', [$assignee->id])
-            ->call('createTask')
+            ->call('saveTask')
             ->assertSet('showTaskForm', false);
 
         $task = Task::query()->first();
@@ -93,6 +93,37 @@ class SinergiaTest extends TestCase
             ->set('body', 'Listo para empezar')
             ->call('sendMessage')
             ->assertSee('Listo para empezar');
+    }
+
+    public function test_owner_can_edit_project_from_tasks_board(): void
+    {
+        $owner = User::factory()->create();
+        $assignee = User::factory()->create();
+        $project = $this->makeProject($owner, 'Banners Web');
+        $hey = $project->projectConversation();
+        $this->makeTask($project, $owner, 'Banner para el inicio', assignees: [$assignee->id]);
+
+        Livewire::actingAs($assignee)
+            ->test(Tasks::class)
+            ->call('editProject', $project->id)
+            ->assertForbidden();
+
+        Livewire::actingAs($owner)
+            ->test(Tasks::class)
+            ->call('editProject', $project->id)
+            ->assertSet('showProjectForm', true)
+            ->assertSet('editingProjectId', $project->id)
+            ->assertSet('projectName', 'Banners Web')
+            ->set('projectName', 'Banners Web 2026')
+            ->set('projectDescription', 'Nueva descripción')
+            ->call('saveProject')
+            ->assertSet('showProjectForm', false)
+            ->assertSee('Banners Web 2026');
+
+        $project->refresh();
+        $this->assertSame('Banners Web 2026', $project->name);
+        $this->assertSame('Nueva descripción', $project->description);
+        $this->assertSame('Banners Web 2026', $hey->fresh()->title);
     }
 
     public function test_closing_project_closes_its_hey(): void
@@ -161,7 +192,7 @@ class SinergiaTest extends TestCase
             ->call('openTaskForm', $project->id)
             ->set('taskTitle', 'Banner quienes somos')
             ->set('taskAssigneeIds', [$assignee->id])
-            ->call('createTask')
+            ->call('saveTask')
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('sinergia_tasks', [
@@ -169,6 +200,43 @@ class SinergiaTest extends TestCase
             'title' => 'Banner quienes somos',
             'created_by' => $assignee->id,
         ]);
+    }
+
+    public function test_can_edit_task_and_clear_deadline(): void
+    {
+        $owner = User::factory()->create();
+        $assignee = User::factory()->create();
+        $project = $this->makeProject($owner, 'Banners Web');
+        $task = $this->makeTask(
+            $project,
+            $owner,
+            'Banner para el inicio',
+            extra: ['due_at' => now()->addDays(3)->toDateString(), 'description' => 'Borrador'],
+            assignees: [$assignee->id]
+        );
+        $hey = $task->ensureHeyConversation($owner);
+
+        Livewire::actingAs($assignee)
+            ->test(Tasks::class)
+            ->call('editTask', $task->id)
+            ->assertSet('showTaskForm', true)
+            ->assertSet('editingTaskId', $task->id)
+            ->assertSet('taskTitle', 'Banner para el inicio')
+            ->set('taskTitle', 'Banner homepage')
+            ->set('taskDescription', 'Versión final')
+            ->set('taskDue', null)
+            ->set('taskAssigneeIds', [$assignee->id, $owner->id])
+            ->call('saveTask')
+            ->assertSet('showTaskForm', false)
+            ->assertSee('Banner homepage')
+            ->assertSee('Sin límite');
+
+        $task->refresh();
+        $this->assertSame('Banner homepage', $task->title);
+        $this->assertSame('Versión final', $task->description);
+        $this->assertNull($task->due_at);
+        $this->assertTrue($task->assignees()->where('users.id', $owner->id)->exists());
+        $this->assertSame('Banner homepage', $hey->fresh()->title);
     }
 
     public function test_assignee_can_see_all_project_tasks_once_assigned_to_one(): void

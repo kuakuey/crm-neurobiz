@@ -166,6 +166,15 @@ class Project extends Model
         return $this->archived_at !== null;
     }
 
+    public function canBeManagedBy(User $user): bool
+    {
+        if ($user->isAdmin() || (int) $this->created_by === (int) $user->id) {
+            return true;
+        }
+
+        return $this->members()->where('users.id', $user->id)->exists();
+    }
+
     public function canBeDeletedBy(User $user): bool
     {
         return $user->isAdmin() || (int) $this->created_by === (int) $user->id;

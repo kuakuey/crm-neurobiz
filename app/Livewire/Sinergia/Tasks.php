@@ -20,9 +20,13 @@ class Tasks extends Component
 
     public bool $showTaskForm = false;
 
+    public ?int $editingProjectId = null;
+
     public string $projectName = '';
 
     public string $projectDescription = '';
+
+    public ?int $editingTaskId = null;
 
     public ?int $taskProjectId = null;
 
@@ -39,18 +43,35 @@ class Tasks extends Component
     {
         $this->resetValidation();
         $this->showTaskForm = false;
+        $this->editingTaskId = null;
+        $this->editingProjectId = null;
         $this->projectName = '';
         $this->projectDescription = '';
+        $this->showProjectForm = true;
+    }
+
+    public function editProject(int $projectId): void
+    {
+        $project = Project::query()->findOrFail($projectId);
+        abort_unless($project->canBeManagedBy(auth()->user()) && ! $project->isClosed(), 403);
+
+        $this->resetValidation();
+        $this->showTaskForm = false;
+        $this->editingTaskId = null;
+        $this->editingProjectId = $project->id;
+        $this->projectName = $project->name;
+        $this->projectDescription = (string) ($project->description ?? '');
         $this->showProjectForm = true;
     }
 
     public function closeProjectForm(): void
     {
         $this->showProjectForm = false;
+        $this->editingProjectId = null;
         $this->resetValidation();
     }
 
-    public function createProject(): void
+    public function saveProject(): void
     {
         $this->validate([
             'projectName' => ['required', 'string', 'max:255'],
@@ -58,6 +79,28 @@ class Tasks extends Component
         ]);
 
         $user = auth()->user();
+
+        if ($this->editingProjectId) {
+            $project = Project::query()->findOrFail($this->editingProjectId);
+            abort_unless($project->canBeManagedBy($user) && ! $project->isClosed(), 403);
+
+            $project->update([
+                'name' => $this->projectName,
+                'description' => $this->projectDescription ?: null,
+            ]);
+
+            $hey = $project->projectConversation();
+            if ($hey && ! $hey->isClosed()) {
+                $hey->update(['title' => $project->name]);
+            }
+
+            $this->closeProjectForm();
+            $this->projectName = '';
+            $this->projectDescription = '';
+
+            return;
+        }
+
         $project = Project::query()->create([
             'name' => $this->projectName,
             'description' => $this->projectDescription ?: null,
@@ -75,6 +118,8 @@ class Tasks extends Component
     {
         $this->resetValidation();
         $this->showProjectForm = false;
+        $this->editingProjectId = null;
+        $this->editingTaskId = null;
         $this->taskProjectId = $projectId;
         $this->taskTitle = '';
         $this->taskDescription = '';
@@ -83,13 +128,32 @@ class Tasks extends Component
         $this->showTaskForm = true;
     }
 
+    public function editTask(int $taskId): void
+    {
+        $task = Task::query()->with(['assignees', 'project'])->findOrFail($taskId);
+        abort_unless($task->canBeEditedBy(auth()->user()), 403);
+        abort_unless($task->project && ! $task->project->isClosed(), 403);
+
+        $this->resetValidation();
+        $this->showProjectForm = false;
+        $this->editingProjectId = null;
+        $this->editingTaskId = $task->id;
+        $this->taskProjectId = $task->project_id;
+        $this->taskTitle = $task->title;
+        $this->taskDescription = (string) ($task->description ?? '');
+        $this->taskDue = $task->due_at?->toDateString();
+        $this->taskAssigneeIds = $task->assignees->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $this->showTaskForm = true;
+    }
+
     public function closeTaskForm(): void
     {
         $this->showTaskForm = false;
+        $this->editingTaskId = null;
         $this->resetValidation();
     }
 
-    public function createTask(): void
+    public function saveTask(): void
     {
         $this->validate([
             'taskProjectId' => ['required', 'exists:sinergia_projects,id'],
@@ -101,6 +165,42 @@ class Tasks extends Component
         ]);
 
         $user = auth()->user();
+        $dueAt = filled($this->taskDue)
+            ? \Carbon\Carbon::parse($this->taskDue)->toDateString()
+            : null;
+
+        if ($this->editingTaskId) {
+            $task = Task::query()->with(['assignees', 'project'])->findOrFail($this->editingTaskId);
+            abort_unless($task->canBeEditedBy($user), 403);
+            abort_unless($task->project && ! $task->project->isClosed(), 403);
+
+            $task->update([
+                'title' => $this->taskTitle,
+                'description' => $this->taskDescription ?: null,
+                'due_at' => $dueAt,
+            ]);
+
+            $assignees = collect($this->taskAssigneeIds)->filter()->unique()->values()->all();
+            if ($assignees === []) {
+                $assignees = [$user->id];
+            }
+            $task->syncAssignees($assignees);
+            $task->load('assignees');
+
+            $hey = $task->conversations()->latest('id')->first();
+            if ($hey && ! $hey->isClosed()) {
+                $hey->update(['title' => $task->title]);
+                $hey->addParticipants($assignees);
+            }
+
+            $this->closeTaskForm();
+            $this->taskTitle = '';
+            $this->taskDescription = '';
+            $this->taskDue = null;
+
+            return;
+        }
+
         $project = Project::query()
             ->whereUserCanCreateTasks($user)
             ->findOrFail($this->taskProjectId);
@@ -112,7 +212,7 @@ class Tasks extends Component
             'title' => $this->taskTitle,
             'description' => $this->taskDescription ?: null,
             'status' => SinergiaTaskStatus::Pendiente,
-            'due_at' => $this->taskDue ? \Carbon\Carbon::parse($this->taskDue)->toDateString() : null,
+            'due_at' => $dueAt,
             'created_by' => $user->id,
             'position' => $position,
         ]);
@@ -174,9 +274,12 @@ class Tasks extends Component
                     'tasks as tasks_total_count',
                     'tasks as tasks_done_count' => fn ($q) => $q->done(),
                 ])
-                ->with(['tasks' => function ($query) {
-                    $query->with('assignees')->done()->orderByDesc('updated_at');
-                }])
+                ->with([
+                    'members:users.id',
+                    'tasks' => function ($query) {
+                        $query->with('assignees')->done()->orderByDesc('updated_at');
+                    },
+                ])
                 ->orderBy('name')
                 ->get()
                 ->filter(function (Project $project) {
@@ -203,7 +306,7 @@ class Tasks extends Component
                     'tasks as tasks_total_count',
                     'tasks as tasks_done_count' => fn ($q) => $q->done(),
                 ])
-                ->with(['tasks' => $taskOrder])
+                ->with(['members:users.id', 'tasks' => $taskOrder])
                 ->orderBy('name')
                 ->get();
 
@@ -218,7 +321,7 @@ class Tasks extends Component
                     'tasks as tasks_total_count',
                     'tasks as tasks_done_count' => fn ($q) => $q->done(),
                 ])
-                ->with(['tasks' => $taskOrder])
+                ->with(['members:users.id', 'tasks' => $taskOrder])
                 ->orderBy('name')
                 ->get();
 

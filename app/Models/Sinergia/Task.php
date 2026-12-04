@@ -128,6 +128,23 @@ class Task extends Model
         return $conversation;
     }
 
+    public function canBeEditedBy(User $user): bool
+    {
+        if ($user->isAdmin() || (int) $this->created_by === (int) $user->id) {
+            return true;
+        }
+
+        $project = $this->relationLoaded('project')
+            ? $this->project
+            : $this->project()->first();
+
+        if ($project && $project->canBeManagedBy($user)) {
+            return true;
+        }
+
+        return $this->assignees()->where('users.id', $user->id)->exists();
+    }
+
     public function canBeDeletedBy(User $user): bool
     {
         if ($user->isAdmin()) {

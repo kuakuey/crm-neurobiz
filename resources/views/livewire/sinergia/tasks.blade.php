@@ -26,7 +26,7 @@
             <button type="button" class="fixed inset-0 bg-slate-900/50" wire:click="closeProjectForm" aria-label="Cerrar"></button>
             <div class="relative z-10 my-auto flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-xl" role="dialog" aria-modal="true" aria-labelledby="sinergia-project-modal-title">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-6 py-4">
-                    <h2 id="sinergia-project-modal-title" class="text-lg font-semibold text-navy">Nuevo proyecto</h2>
+                    <h2 id="sinergia-project-modal-title" class="text-lg font-semibold text-navy">{{ $editingProjectId ? 'Editar proyecto' : 'Nuevo proyecto' }}</h2>
                     <button type="button" wire:click="closeProjectForm" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Cerrar">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
                     </button>
@@ -44,7 +44,9 @@
                 </div>
                 <div class="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
                     <button type="button" wire:click="closeProjectForm" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">Cancelar</button>
-                    <button type="button" wire:click="createProject" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Crear proyecto</button>
+                    <button type="button" wire:click="saveProject" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">
+                        {{ $editingProjectId ? 'Guardar cambios' : 'Crear proyecto' }}
+                    </button>
                 </div>
             </div>
         </div>
@@ -57,7 +59,7 @@
             <button type="button" class="fixed inset-0 bg-slate-900/50" wire:click="closeTaskForm" aria-label="Cerrar"></button>
             <div class="relative z-10 my-auto flex max-h-[min(90dvh,100%)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-xl" role="dialog" aria-modal="true" aria-labelledby="sinergia-task-modal-title">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-6 py-4">
-                    <h2 id="sinergia-task-modal-title" class="text-lg font-semibold text-navy">Nueva tarea</h2>
+                    <h2 id="sinergia-task-modal-title" class="text-lg font-semibold text-navy">{{ $editingTaskId ? 'Editar tarea' : 'Nueva tarea' }}</h2>
                     <button type="button" wire:click="closeTaskForm" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Cerrar">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
                     </button>
@@ -65,11 +67,17 @@
                 <div class="space-y-4 overflow-y-auto px-6 py-4">
                     <div>
                         <label class="mb-1 block text-xs font-medium text-slate-500">Proyecto</label>
-                        <select wire:model="taskProjectId" class="w-full rounded-lg border-slate-300 text-sm">
+                        <select wire:model="taskProjectId" class="w-full rounded-lg border-slate-300 text-sm" @disabled($editingTaskId)>
                             <option value="">Selecciona…</option>
                             @foreach ($memberProjects as $project)
                                 <option value="{{ $project->id }}">{{ $project->name }}</option>
                             @endforeach
+                            @if ($editingTaskId && $taskProjectId && ! $memberProjects->contains('id', $taskProjectId))
+                                @php $lockedProject = $projects->firstWhere('id', $taskProjectId); @endphp
+                                @if ($lockedProject)
+                                    <option value="{{ $lockedProject->id }}">{{ $lockedProject->name }}</option>
+                                @endif
+                            @endif
                         </select>
                         @error('taskProjectId') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
@@ -85,6 +93,7 @@
                     <div>
                         <label class="mb-1 block text-xs font-medium text-slate-500">Vencimiento</label>
                         <input type="date" wire:model="taskDue" class="w-full rounded-lg border-slate-300 text-sm">
+                        <p class="mt-1 text-xs text-slate-400">Opcional. Si lo dejas vacío, la tarea no tiene límite.</p>
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-slate-500">Asignados</label>
@@ -100,7 +109,9 @@
                 </div>
                 <div class="flex justify-end gap-2 border-t border-slate-100 px-6 py-4">
                     <button type="button" wire:click="closeTaskForm" class="rounded-lg border border-slate-200 px-3 py-2 text-sm">Cancelar</button>
-                    <button type="button" wire:click="createTask" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Crear tarea</button>
+                    <button type="button" wire:click="saveTask" class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">
+                        {{ $editingTaskId ? 'Guardar cambios' : 'Crear tarea' }}
+                    </button>
                 </div>
             </div>
         </div>
@@ -115,7 +126,6 @@
     <div class="grid grid-cols-1 gap-5 md:grid-cols-3 md:items-stretch">
         @foreach ($projectCards as $project)
             @php
-                $isOwned = (int) $project->created_by === (int) $currentUserId;
                 $taskCount = (int) ($project->tasks_total_count ?? $project->tasks->count());
                 $doneCount = (int) ($project->tasks_done_count ?? 0);
                 $progress = $taskCount > 0 ? (int) round(($doneCount / $taskCount) * 100) : 0;
@@ -154,7 +164,7 @@
                                         <span class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium {{ $statusTone }}">{{ $task->status->label() }}</span>
                                     </div>
                                     <div class="min-w-0 text-xs text-slate-500 {{ $isDone ? 'line-through' : '' }}">
-                                        {{ $task->due_at ? $task->due_at->format('d/m/Y') : 'Sin deadline' }}
+                                        {{ $task->due_at ? $task->due_at->format('d/m/Y') : 'Sin límite' }}
                                     </div>
                                     <div class="min-w-0 truncate text-right text-xs text-slate-500 {{ $isDone ? 'line-through' : '' }}">
                                         {{ $task->assignees->isNotEmpty() ? $task->assignees->pluck('name')->join(', ') : 'Sin encargado' }}
