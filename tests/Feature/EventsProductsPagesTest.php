@@ -55,7 +55,13 @@ class EventsProductsPagesTest extends TestCase
             ->get(route('products.index'))
             ->assertOk()
             ->assertSee($product->name)
+            ->assertDontSee('Nuevo producto')
             ->assertDontSee('Editar');
+
+        Livewire::actingAs($equipo)
+            ->test(ProductsIndex::class)
+            ->call('createNew')
+            ->assertForbidden();
 
         Livewire::actingAs($equipo)
             ->test(ProductsIndex::class)
@@ -81,6 +87,43 @@ class EventsProductsPagesTest extends TestCase
             ->assertSee('eliminado.');
 
         $this->assertDatabaseMissing('offerings', ['id' => $productId]);
+    }
+
+    public function test_admin_creates_product_from_modal(): void
+    {
+        $this->seedCatalog();
+        $admin = User::factory()->create(['role' => Role::Admin]);
+
+        Livewire::actingAs($admin)
+            ->test(ProductsIndex::class)
+            ->assertSee('Nuevo producto')
+            ->call('createNew')
+            ->assertSet('showForm', true)
+            ->assertSet('editingId', null)
+            ->assertSee('Crear')
+            ->set('name', 'Sprint de ventas')
+            ->set('default_amount', '4500')
+            ->set('duration_days', '21')
+            ->set('short_description', 'Sprint comercial')
+            ->set('description', 'Implementación de 3 semanas.')
+            ->set('link', 'https://neurobiz.local/sprint-ventas')
+            ->set('brochure_link', 'https://neurobiz.local/sprint-ventas.pdf')
+            ->call('save')
+            ->assertHasNoErrors()
+            ->assertSet('showForm', false)
+            ->assertSee('Producto creado.');
+
+        $this->assertDatabaseHas('offerings', [
+            'name' => 'Sprint de ventas',
+            'slug' => 'sprint-de-ventas',
+            'type' => 'b2b',
+            'default_amount' => 4500,
+            'duration_days' => 21,
+            'short_description' => 'Sprint comercial',
+            'description' => 'Implementación de 3 semanas.',
+            'link' => 'https://neurobiz.local/sprint-ventas',
+            'brochure_link' => 'https://neurobiz.local/sprint-ventas.pdf',
+        ]);
     }
 
     public function test_admin_edits_product_from_modal_and_saves_api_skeleton(): void

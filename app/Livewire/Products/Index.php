@@ -18,6 +18,8 @@ class Index extends Component
     #[Url]
     public string $q = '';
 
+    public bool $showForm = false;
+
     public ?int $editingId = null;
 
     public string $name = '';
@@ -39,6 +41,14 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function createNew(): void
+    {
+        abort_unless(auth()->user()?->canEditAnyCrm(), 403);
+
+        $this->cancelEdit();
+        $this->showForm = true;
+    }
+
     public function edit(int $id): void
     {
         abort_unless(auth()->user()?->canEditAnyCrm(), 403);
@@ -52,11 +62,13 @@ class Index extends Component
         $this->description = (string) ($product->description ?? '');
         $this->link = (string) ($product->link ?? '');
         $this->brochure_link = (string) ($product->brochure_link ?? '');
+        $this->showForm = true;
         $this->resetErrorBag();
     }
 
     public function cancelEdit(): void
     {
+        $this->showForm = false;
         $this->editingId = null;
         $this->reset('name', 'default_amount', 'duration_days', 'short_description', 'description', 'link', 'brochure_link');
         $this->resetErrorBag();
@@ -67,7 +79,6 @@ class Index extends Component
         abort_unless(auth()->user()?->canEditAnyCrm(), 403);
 
         $data = $this->validate([
-            'editingId' => ['required', 'integer'],
             'name' => ['required', 'string', 'max:160'],
             'default_amount' => ['nullable', 'numeric', 'min:0'],
             'duration_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
@@ -77,8 +88,7 @@ class Index extends Component
             'brochure_link' => ['nullable', 'string', 'max:2048'],
         ]);
 
-        $product = Offering::query()->findOrFail($data['editingId']);
-        $product->update([
+        $payload = [
             'name' => $data['name'],
             'default_amount' => $this->nullableNumber($data['default_amount'] ?? null),
             'duration_days' => $this->nullableInt($data['duration_days'] ?? null),
@@ -86,10 +96,21 @@ class Index extends Component
             'description' => $this->nullableString($data['description'] ?? null),
             'link' => $this->nullableString($data['link'] ?? null),
             'brochure_link' => $this->nullableString($data['brochure_link'] ?? null),
-        ]);
+        ];
+
+        if ($this->editingId) {
+            Offering::query()->findOrFail($this->editingId)->update($payload);
+            $message = 'Producto actualizado.';
+        } else {
+            Offering::query()->create($payload + [
+                'slug' => Offering::uniqueSlug($data['name']),
+                'type' => 'b2b',
+            ]);
+            $message = 'Producto creado.';
+        }
 
         $this->cancelEdit();
-        session()->flash('status', 'Producto actualizado.');
+        session()->flash('status', $message);
     }
 
     public function delete(int $id): void
